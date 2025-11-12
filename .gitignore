@@ -1,0 +1,5 @@
+**/*.whl
+data/
+**/__pycache__/
+agents/
+.env

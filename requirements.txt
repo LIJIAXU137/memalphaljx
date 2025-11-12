@@ -33,7 +33,8 @@ transformer_engine @ git+https://github.com/NVIDIA/TransformerEngine.git@c55e425
 
 # Flash Attention
 flash-attn==2.7.4.post1+cu12torch2.6cxx11abiFALSE
-flashinfer-python==0.2.2.post1+cu124torch2.6
+# flashinfer-python==0.2.2.post1+cu124torch2.6
+flashinfer-python==0.2.2.post1
 xformers==0.0.29.post2
 
 # Data Processing
@@ -110,13 +111,13 @@ pytest-rerunfailures==14.0
 pytest-xdist==3.6.1
 
 # NVIDIA and Hardware-specific
-nvidia-modelopt==0.15.0
+nvidia-modelopt
 tensorstore
-nvidia-cuda-runtime-cu12==12.4.127
-nvidia-cudnn-cu12==9.8.0.87
-nvidia-nccl-cu12==2.21.5
-nvidia-ml-py==12.575.51
-cupy-cuda12x==13.2.0
+nvidia-cuda-runtime-cu12
+nvidia-cudnn-cu12
+nvidia-nccl-cu12
+nvidia-ml-py
+cupy-cuda12x
 
 # Specialized Tools and Dependencies
 huggingface-hub==0.31.2
@@ -165,3 +166,6 @@ yarl==1.9.4
 ipdb==0.13.13
 torchdata==0.11.0
 pyext==0.7
+
+# python 3.10
+# Downgrading click to 8.2.1 could solves this problem.
