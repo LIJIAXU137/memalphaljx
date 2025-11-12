@@ -53,7 +53,7 @@ def parse_json_from_markdown(response_text: str) -> Dict[str, Any]:
 app = Flask(__name__)
 
 # Model configuration - change this to switch between models
-MODEL_NAME = "qwen3-32b"  # Options: "gpt-4o-mini", "gpt-4.1-mini", "qwen3-32b"
+MODEL_NAME = "qwen3-8b"  # Options: "gpt-4o-mini", "gpt-4.1-mini", "qwen3-8b"
 
 # Global variable to store server URL from command line
 SERVER_URL = None
@@ -65,7 +65,7 @@ class MemoryProcessor:
         """Initialize the OpenAI client based on model configuration."""
         self.model = MODEL_NAME
 
-        if self.model == "qwen3-32b":
+        if self.model == "qwen3-8b":
             # Qwen model configuration - use provided server_url or default
             if server_url:
                 base_url = server_url
@@ -76,10 +76,10 @@ class MemoryProcessor:
                 base_url=base_url,
                 api_key="EMPTY"
             )
-            self.model_name = "qwen3-32b"  # The actual model name for API calls
+            self.model_name = "qwen3-8b"  # The actual model name for API calls
 
             # Initialize tokenizer for prompt conversion
-            self.tokenizer = AutoTokenizer.from_pretrained("Qwen/Qwen3-32B")
+            self.tokenizer = AutoTokenizer.from_pretrained("/gemini/space/model_zoo/Qwen3-8B")
 
             logger.info(f"Initialized Qwen model client with base_url: {base_url}")
         else:
@@ -1066,7 +1066,7 @@ def _process_function_batch(data):
         # Perform batch inference if we have valid items
         llm_results = []
         if all_prompts:
-            if processor.model == "qwen3-32b" and processor.tokenizer is not None:
+            if processor.model == "qwen3-8b" and processor.tokenizer is not None:
                 # For Qwen model, use completions API with converted prompts
                 effective_batch_size = qwen_batch_size
 
@@ -1537,7 +1537,7 @@ def batch_process():
                 structure_info.append((mem_idx, q_idx))
 
         # Perform batch inference
-        if processor.model == "qwen3-32b" and processor.tokenizer is not None:
+        if processor.model == "qwen3-8b" and processor.tokenizer is not None:
             # For Qwen model, use completions API with converted prompts
             # Process in mini-batches to avoid API limits
             batch_size = qwen_batch_size  # Maximum batch size for Qwen API
@@ -1686,7 +1686,7 @@ if __name__ == '__main__':
     processor = MemoryProcessor(server_url=args.server_url)
 
     # Check if required environment variables are set for Azure models
-    if MODEL_NAME != "qwen3-32b" and not os.getenv("AZURE_OPENAI_API_KEY"):
+    if MODEL_NAME != "qwen3-8b" and not os.getenv("AZURE_OPENAI_API_KEY"):
         logger.error("AZURE_OPENAI_API_KEY environment variable is required for Azure models")
         exit(1)
 

@@ -1,5 +1,5 @@
 agent_name: "minimal_memory_agent_qwen_converted"
-model_name: "YuWangX/Memalpha-4B"
+model_name: "/gemini/space/model_zoo/Memalpha-4B"
 enable_thinking: false
 vllm: true
 thinking_budget: 1024

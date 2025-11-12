@@ -566,7 +566,7 @@ def _process_ruler_memory_merging_dataset(output, answer, sub_dataset_name):
 def _process_recsys_dataset(output, answer):
     """Process recommendation system dataset outputs."""
     # Load movie entity mapping
-    entity_mapping_path = "/home/wangyu/data/entity2id.json"
+    entity_mapping_path = "/gemini/space/wangqiyi/Mem-alpha/data/entity2id.json"
     name_to_id = json.load(open(entity_mapping_path))
     id_to_name = {entity_id: extract_movie_name(name) for name, entity_id in name_to_id.items()}
 

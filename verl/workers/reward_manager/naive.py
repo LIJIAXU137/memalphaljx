@@ -61,9 +61,9 @@ Give me the label <label>CORRECT</label> or <label>WRONG</label> for the followi
 """
 
 
-def batch_process_questions_with_qwen32b(questions, batch_size=32, system_prompt=None, model="qwen3-32b", no_thinking=False, generative_reward=False):
+def batch_process_questions_with_qwen8b(questions, batch_size=32, system_prompt=None, model="qwen3-8b", no_thinking=False, generative_reward=False):
     """
-    Process a list of questions using Qwen32B model in batches
+    Process a list of questions using Qwen8b model in batches
 
     Args:
         questions: List of questions to process
@@ -86,9 +86,9 @@ def batch_process_questions_with_qwen32b(questions, batch_size=32, system_prompt
     )
 
     # Initialize tokenizer for prompt conversion
-    tokenizer = AutoTokenizer.from_pretrained("Qwen/Qwen3-32B", trust_remote_code=True)
+    tokenizer = AutoTokenizer.from_pretrained("/gemini/space/model_zoo/Qwen3-8B", trust_remote_code=True)
 
-    print(f"Starting batch processing of {len(questions)} questions with Qwen32B, batch size {batch_size}")
+    print(f"Starting batch processing of {len(questions)} questions with Qwen8b, batch size {batch_size}")
 
     all_responses = []
 
@@ -217,7 +217,7 @@ class NaiveRewardManager:
             prompt = template.format(question, gold_answer, predicted_answer)
 
             response = self.client.chat.completions.create(
-                model='qwen3-32b',
+                model='qwen3-8b',
                 messages=[{"role": "user", "content": prompt}],
                 extra_body={
                     "chat_template_kwargs": {"enable_thinking": False},
@@ -279,7 +279,7 @@ class NaiveRewardManager:
 
         reward_scores = []
 
-        # First, collect all prompts that need to be processed by qwen32b (only when generative_reward is True)
+        # First, collect all prompts that need to be processed by qwen8b (only when generative_reward is True)
         all_qwen_prompts = []
         qwen_prompt_mapping = []  # Track which batch item and question index each prompt belongs to
 
@@ -294,8 +294,8 @@ class NaiveRewardManager:
 
         # Process all qwen prompts in a single batch call if there are any
         if all_qwen_prompts:
-            print(f"Processing {len(all_qwen_prompts)} prompts with qwen32b in a single batch call")
-            all_qwen_responses = batch_process_questions_with_qwen32b(all_qwen_prompts, batch_size=1024, no_thinking=True, generative_reward=self.generative_reward)
+            print(f"Processing {len(all_qwen_prompts)} prompts with qwen8b in a single batch call")
+            all_qwen_responses = batch_process_questions_with_qwen8b(all_qwen_prompts, batch_size=1024, no_thinking=True, generative_reward=self.generative_reward)
         else:
             all_qwen_responses = []
 
@@ -310,7 +310,7 @@ class NaiveRewardManager:
 
             # Handle special case for generative reward on squad/hotpotqa
             if data_source in ['squad', 'hotpotqa'] and self.generative_reward:
-                # Use the pre-computed qwen32b responses
+                # Use the pre-computed qwen8b responses
                 batch_responses = qwen_responses_by_batch_item[i]
                 all_scores = []
                 for response in batch_responses:

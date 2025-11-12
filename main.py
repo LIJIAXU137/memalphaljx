@@ -147,7 +147,7 @@ def run_with_chunks_and_questions_batch(
 
         # Add external model info if using external model for question answering
         if agent_config.get('infer_with_full_memory', False) and agent_config.get('external_model_url'):
-            external_model_name = agent_config.get('external_model_name', 'qwen3-32b').replace('/', '_')
+            external_model_name = agent_config.get('external_model_name', 'qwen3-8b').replace('/', '_')
             out_dir = out_dir + f"_ext_{external_model_name}"
 
         if not agent_config['enable_thinking']:

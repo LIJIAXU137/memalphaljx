@@ -52,7 +52,7 @@ class LongContextEvaluator:
         self.model = model_name
         self.without_chunks = without_chunks
         self.force_rescore = force_rescore
-        self.token_counter = AutoTokenizer.from_pretrained("Qwen/Qwen3-32B")
+        self.token_counter = AutoTokenizer.from_pretrained("/gemini/space/model_zoo/Qwen3-8B")
 
         # Load data source specific prompts
         try:
@@ -138,17 +138,17 @@ Your answer:
                     self.memagent_tokenizers[model_name] = AutoTokenizer.from_pretrained("gpt2")
 
         # Initialize client based on model type
-        elif self.model == "qwen3-32b" or self.model == "qwen3-32b-bm25" or self.model == 'mem1':
+        elif self.model == "qwen3-8b" or self.model == "qwen3-8b-bm25" or self.model == 'mem1':
             # Qwen model configuration
             self.client = OpenAI(
                 base_url=QWEN_URL,
                 api_key="EMPTY"
             )
-            self.model_name = "qwen3-32b"  # The actual model name for API calls
+            self.model_name = "qwen3-8b"  # The actual model name for API calls
 
             # Initialize tokenizer for prompt conversion
             if TRANSFORMERS_AVAILABLE:
-                self.tokenizer = AutoTokenizer.from_pretrained("Qwen/Qwen3-32B", trust_remote_code=True)
+                self.tokenizer = AutoTokenizer.from_pretrained("/gemini/space/model_zoo/Qwen3-8B", trust_remote_code=True)
             else:
                 raise ValueError("transformers library required for Qwen models. Install with: pip install transformers")
 
@@ -681,7 +681,7 @@ Your answer:
             )
 
             response = qwen_client.chat.completions.create(
-                model='qwen3-32b',
+                model='qwen3-8b',
                 messages=[{"role": "user", "content": prompt}],
                 extra_body={
                     "chat_template_kwargs": {"enable_thinking": False},
@@ -897,7 +897,7 @@ Your answer:
 
     def call_model(self, messages: List[Dict], max_tokens=2048, temperature=0.1):
         """Call the Azure OpenAI or Qwen model"""
-        if self.model == "qwen3-32b" or self.model == "qwen3-32b-bm25":
+        if self.model == "qwen3-8b" or self.model == "qwen3-8b-bm25":
             # For Qwen model, convert messages to prompt using tokenizer
             prompt = self.tokenizer.apply_chat_template(
                 messages,
@@ -983,7 +983,7 @@ Your answer:
         print(f"Processing {len(all_messages)} prompts in batch mode")
 
         # Prepare prompts based on model type
-        if self.model == "qwen3-32b" or self.model == "qwen3-32b-bm25" or self.model == 'mem1':
+        if self.model == "qwen3-8b" or self.model == "qwen3-8b-bm25" or self.model == 'mem1':
             # Convert all messages to prompts for Qwen
             all_prompts = []
             max_input_tokens = 30000
@@ -1366,7 +1366,7 @@ Your answer:
 
                             else:
                                 # Standard mode: construct the long-context prompt
-                                if self.model == "qwen3-32b-bm25" or self.model == "gpt-4o-mini-bm25":
+                                if self.model == "qwen3-8b-bm25" or self.model == "gpt-4o-mini-bm25":
                                     # BM25 mode: use BM25 to select top 2 chunks
                                     context_parts = self._bm25_search_chunks(chunks, question, top_k=2)
                                 elif self.model == 'mem1':
@@ -1624,7 +1624,7 @@ def main():
 
     parser = argparse.ArgumentParser(description='Run long context evaluation')
     parser.add_argument('--model', type=str, default='gpt-4o-mini',
-                       choices=['gpt-4o-mini', 'gpt-4o-mini-bm25', 'gpt-4.1-mini', 'qwen3-32b', 'qwen3-32b-bm25', 'memagent-7b', 'memagent-14b', 'mem1'],
+                       choices=['gpt-4o-mini', 'gpt-4o-mini-bm25', 'gpt-4.1-mini', 'qwen3-8b', 'qwen3-8b-bm25', 'memagent-7b', 'memagent-14b', 'mem1'],
                        help='Model to use for evaluation')
     parser.add_argument('--without_chunks', action='store_true',
                        help='Run evaluation without chunks')
@@ -1671,7 +1671,7 @@ def main():
 
 #     parser = argparse.ArgumentParser(description='Run long context evaluation')
 #     parser.add_argument('--model', type=str, default='gpt-4o-mini',
-#                        choices=['gpt-4o-mini', 'gpt-4.1-mini', 'qwen3-32b', 'qwen3-32b-bm25'],
+#                        choices=['gpt-4o-mini', 'gpt-4.1-mini', 'qwen3-8b', 'qwen3-8b-bm25'],
 #                        help='Model to use for evaluation')
 #     parser.add_argument('--without_chunks', action='store_true',
 #                        help='Run evaluation without chunks')

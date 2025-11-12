@@ -106,7 +106,7 @@ class AgentResultsEvaluator:
             prompt = template.format(question, gold_answer, predicted_answer)
 
             response = self.client.chat.completions.create(
-                model='qwen3-32b',
+                model='qwen3-8b',
                 messages=[{"role": "user", "content": prompt}],
                 extra_body={
                     "chat_template_kwargs": {"enable_thinking": False},
@@ -156,7 +156,7 @@ class AgentResultsEvaluator:
 
                 # Calculate total memory length
                 from transformers import AutoTokenizer
-                tokenizer = AutoTokenizer.from_pretrained("Qwen/Qwen3-32B")
+                tokenizer = AutoTokenizer.from_pretrained("/gemini/space/model_zoo/Qwen3-8B")
 
                 # Count tokens in core memory if exists
                 if 'core' in memory_state and memory_state['core']:

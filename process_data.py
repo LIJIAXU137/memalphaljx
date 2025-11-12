@@ -33,7 +33,7 @@ client = AzureOpenAI(
     azure_endpoint="https://jplml-resource.cognitiveservices.azure.com"
 )
 
-qwen32b_server_url = os.getenv("QWEN_URL")
+qwen8b_server_url = os.getenv("QWEN_URL")
 
 # User message templates for conversational format
 USER_MESSAGE_TEMPLATES = [
@@ -286,9 +286,9 @@ def create_chunks(contexts, max_tokens=2000, min_tokens=None, variable_size=Fals
 
     return chunks
 
-def batch_process_questions_with_qwen32b(questions, batch_size=32, system_prompt=None, model="qwen3-32b", no_thinking=False):
+def batch_process_questions_with_qwen8b(questions, batch_size=32, system_prompt=None, model="qwen3-8b", no_thinking=False):
     """
-    Process a list of questions using Qwen32B model in batches
+    Process a list of questions using Qwen8b model in batches
 
     Args:
         questions: List of questions to process
@@ -306,14 +306,14 @@ def batch_process_questions_with_qwen32b(questions, batch_size=32, system_prompt
 
     # Setup Qwen client
     client = OpenAI(
-        base_url=qwen32b_server_url,
+        base_url=qwen8b_server_url,
         api_key="EMPTY"
     )
 
     # Initialize tokenizer for prompt conversion
-    tokenizer = AutoTokenizer.from_pretrained("Qwen/Qwen3-32B", trust_remote_code=True)
+    tokenizer = AutoTokenizer.from_pretrained("/gemini/space/model_zoo/Qwen3-8B", trust_remote_code=True)
 
-    print(f"Starting batch processing of {len(questions)} questions with Qwen32B, batch size {batch_size}")
+    print(f"Starting batch processing of {len(questions)} questions with Qwen8b, batch size {batch_size}")
 
     all_responses = []
 
@@ -469,7 +469,7 @@ def process_squad_dataset(split='train', num_chunks=10, max_chunks_allowed=20):
         for qa in instance['questions_and_answers']:
             question_to_groundtruth_answer[qa['question']] = qa['answer']
 
-    if not os.path.exists("./data/qwen32b-answers/squad_results.json"):
+    if not os.path.exists("./data/qwen8b-answers/squad_results.json"):
         # Filter questions to only process those with short answers (< 5 tokens) to save compute
         print("Pre-filtering questions with short answers (< 5 tokens) to save compute...")
         all_questions = []
@@ -487,8 +487,8 @@ def process_squad_dataset(split='train', num_chunks=10, max_chunks_allowed=20):
         print(f"Filtered questions: {original_count} → {len(all_questions)} ({len(all_questions)/original_count*100:.1f}% kept)")
         print(f"Saved {original_count - len(all_questions)} API calls by pre-filtering long answers")
 
-        # Batch process filtered questions using Qwen32B API
-        batch_responses = batch_process_questions_with_qwen32b(all_questions,
+        # Batch process filtered questions using Qwen8b API
+        batch_responses = batch_process_questions_with_qwen8b(all_questions,
             batch_size=1024,
             system_prompt="You are a helpful assistant. Answer the question as accurately as possible. Be brief, only output the answer without any other text.", no_thinking=False)
         assert len(batch_responses) == len(all_questions)
@@ -509,16 +509,16 @@ def process_squad_dataset(split='train', num_chunks=10, max_chunks_allowed=20):
                     results.append({'question': question, 'answer': '[FILTERED_LONG_ANSWER]'})
 
         # Save batch results for analysis
-        os.makedirs('./data/qwen32b-answers', exist_ok=True)
-        with open('./data/qwen32b-answers/squad_results.json', 'w', encoding='utf-8') as f:
+        os.makedirs('./data/qwen8b-answers', exist_ok=True)
+        with open('./data/qwen8b-answers/squad_results.json', 'w', encoding='utf-8') as f:
             json.dump(results, f, indent=2, ensure_ascii=False)
-        print("Batch processing results saved to ./data/qwen32b-answers/squad_results.json")
+        print("Batch processing results saved to ./data/qwen8b-answers/squad_results.json")
 
     else:
-        with open("./data/qwen32b-answers/squad_results.json", "r", encoding="utf-8") as f:
+        with open("./data/qwen8b-answers/squad_results.json", "r", encoding="utf-8") as f:
             results = json.load(f)
 
-    if not os.path.exists("./data/qwen32b-answers/squad_results_with_judge.json"):
+    if not os.path.exists("./data/qwen8b-answers/squad_results_with_judge.json"):
 
         # Use token-based logic instead of LLM judge
         question_to_predicted_answer = {qa['question']: qa['answer'] for qa in results}
@@ -565,12 +565,12 @@ def process_squad_dataset(split='train', num_chunks=10, max_chunks_allowed=20):
             result['score'] = question_to_score[result['question']]
 
         # Save the results to "results"
-        with open('./data/qwen32b-answers/squad_results_with_judge.json', 'w', encoding='utf-8') as f:
+        with open('./data/qwen8b-answers/squad_results_with_judge.json', 'w', encoding='utf-8') as f:
             json.dump(results, f, indent=2, ensure_ascii=False)
         print("Batch processing results saved to ./data/squad_results_with_judge.json")
 
     else:
-        with open("./data/qwen32b-answers/squad_results_with_judge.json", "r", encoding="utf-8") as f:
+        with open("./data/qwen8b-answers/squad_results_with_judge.json", "r", encoding="utf-8") as f:
             results = json.load(f)
 
     # Now start filtering the data
@@ -726,7 +726,7 @@ def process_hotpotqa_dataset():
         for qa in instance['questions_and_answers']:
             question_to_groundtruth_answer[qa['question']] = qa['answer']
 
-    if not os.path.exists("./data/qwen32b-answers/hotpotqa_results.json"):
+    if not os.path.exists("./data/qwen8b-answers/hotpotqa_results.json"):
         # Filter questions to only process those with short answers (< 5 tokens) to save compute
         print("Pre-filtering questions with short answers (< 5 tokens) to save compute...")
         all_questions = []
@@ -744,7 +744,7 @@ def process_hotpotqa_dataset():
         print(f"Filtered questions: {original_count} → {len(all_questions)} ({len(all_questions)/original_count*100:.1f}% kept)")
         print(f"Saved {original_count - len(all_questions)} API calls by pre-filtering long answers")
 
-        batch_responses = batch_process_questions_with_qwen32b(all_questions, batch_size=1024, system_prompt="You are a helpful assistant. Answer the question as accurately as possible. Be brief, only output the answer without any other text.", no_thinking=False)
+        batch_responses = batch_process_questions_with_qwen8b(all_questions, batch_size=1024, system_prompt="You are a helpful assistant. Answer the question as accurately as possible. Be brief, only output the answer without any other text.", no_thinking=False)
 
         # Create results for all questions (including filtered ones)
         results = []
@@ -761,14 +761,14 @@ def process_hotpotqa_dataset():
                     # Question was filtered out - use placeholder to indicate it wasn't processed
                     results.append({'question': question, 'answer': '[FILTERED_LONG_ANSWER]'})
 
-        with open("./data/qwen32b-answers/hotpotqa_results.json", "w", encoding="utf-8") as f:
+        with open("./data/qwen8b-answers/hotpotqa_results.json", "w", encoding="utf-8") as f:
             json.dump(results, f, indent=2, ensure_ascii=False)
-        print("Batch processing results saved to ./data/qwen32b-answers/hotpotqa_results.json")
+        print("Batch processing results saved to ./data/qwen8b-answers/hotpotqa_results.json")
     else:
-        with open("./data/qwen32b-answers/hotpotqa_results.json", "r", encoding="utf-8") as f:
+        with open("./data/qwen8b-answers/hotpotqa_results.json", "r", encoding="utf-8") as f:
             results = json.load(f)
 
-    if not os.path.exists("./data/qwen32b-answers/hotpotqa_results_with_judge.json"):
+    if not os.path.exists("./data/qwen8b-answers/hotpotqa_results_with_judge.json"):
 
         # Use token-based logic instead of LLM judge
         question_to_predicted_answer = {qa['question']: qa['answer'] for qa in results}
@@ -813,11 +813,11 @@ def process_hotpotqa_dataset():
         for idx, result in enumerate(results):
             result['score'] = question_to_score[result['question']]
 
-        with open("./data/qwen32b-answers/hotpotqa_results_with_judge.json", "w", encoding="utf-8") as f:
+        with open("./data/qwen8b-answers/hotpotqa_results_with_judge.json", "w", encoding="utf-8") as f:
             json.dump(results, f, indent=2, ensure_ascii=False)
         print("Batch processing results saved to ./data/hotpotqa_results_with_judge.json")
     else:
-        with open("./data/qwen32b-answers/hotpotqa_results_with_judge.json", "r", encoding="utf-8") as f:
+        with open("./data/qwen8b-answers/hotpotqa_results_with_judge.json", "r", encoding="utf-8") as f:
             results = json.load(f)
 
     # Now start filtering the data
@@ -2943,10 +2943,10 @@ def process_lme_train_dataset():
 
     # Load the Qwen tokenizer for accurate token counting
     from transformers import AutoTokenizer
-    qwen_tokenizer = AutoTokenizer.from_pretrained("Qwen/Qwen3-32B", trust_remote_code=True)
+    qwen_tokenizer = AutoTokenizer.from_pretrained("/gemini/space/model_zoo/Qwen3-8B", trust_remote_code=True)
 
     def count_tokens_qwen(text):
-        """Count tokens using Qwen3-32B tokenizer"""
+        """Count tokens using Qwen3-8b tokenizer"""
         return len(qwen_tokenizer.encode(text))
 
     processed_data = []
@@ -3172,10 +3172,10 @@ def process_memory_agent_bench(split='Accurate_Retrieval'):
 
     # Load the Qwen tokenizer for accurate token counting for longmemeval_s*
     from transformers import AutoTokenizer
-    qwen_tokenizer = AutoTokenizer.from_pretrained("Qwen/Qwen3-32B", trust_remote_code=True)
+    qwen_tokenizer = AutoTokenizer.from_pretrained("/gemini/space/model_zoo/Qwen3-8B", trust_remote_code=True)
 
     def count_tokens_qwen(text):
-        """Count tokens using Qwen3-32B tokenizer"""
+        """Count tokens using Qwen3-8b tokenizer"""
         return len(qwen_tokenizer.encode(text))
 
     processed_data = []

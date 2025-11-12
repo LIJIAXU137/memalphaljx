@@ -495,7 +495,7 @@ Please only return the query, no other text."""
 
             # Call external model
             response = self.external_client.chat.completions.create(
-                model="qwen3-32b",
+                model="qwen3-8b",
                 messages=messages,
                 max_tokens=self.max_new_tokens,
                 temperature=0.7
