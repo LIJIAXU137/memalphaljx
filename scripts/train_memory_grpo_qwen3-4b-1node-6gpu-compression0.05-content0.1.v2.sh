@@ -37,8 +37,8 @@ export EXPERIMENT_NAME="${exp_name}"
 # Data paths (adjust to your environment)
 export DATA_DIR='/gemini/space/wangqiyi/Mem-alpha/data/memalpha'
 export ROLLOUT_DATA_DIR="${DATA_DIR}/${exp_name}"
-TRAIN_DATA_DIR='/gemini/space/wangqiyi/Mem-alpha/data/memalpha/'
-TEST_DATA_DIR='/gemini/space/wangqiyi/Mem-alpha/data/memalpha/'
+TRAIN_DATA_DIR='/gemini/space/wangqiyi/Mem-alpha/data/memalpha_debug/'
+TEST_DATA_DIR='/gemini/space/wangqiyi/Mem-alpha/data/memalpha_debug/'
 
 # Algorithm parameters
 adv_estimator=grpo
@@ -73,7 +73,7 @@ NNODES=1  # single node
 
 # Model and checkpoint paths
 MODEL_PATH=${MODEL_PATH:-"${BASE_MODEL}"}
-CKPTS_DIR=${CKPTS_DIR:-"/gemini/space/wangqiyi/Mem-alpha/ckpt/${exp_name}"}
+CKPTS_DIR=${CKPTS_DIR:-"/gemini/space/wangqiyi/ckpt/${exp_name}"}
 
 # Training parameters
 temperature=1.0
@@ -89,6 +89,16 @@ export VLLM_ATTENTION_BACKEND=XFORMERS
 echo "Starting Ray head on single node"
 # Stop any existing Ray processes
 ray stop || true
+
+# 清理上一次的临时 session 目录（确保不被旧包污染）
+rm -rf /tmp/ray/session_latest || true
+
+# 可选：如果你怀疑 runtime_env 包缓存影响，也可以清理本地 ray 缓存（会重新打包，稍慢）
+# rm -rf ~/.cache/ray || true
+
+# 打开更完整的异常栈（Hydra）
+export HYDRA_FULL_ERROR=1
+
 # Start Ray head (dashboard on 8265)
 ray start --head --dashboard-host=0.0.0.0 --dashboard-port=8265
 
@@ -99,7 +109,7 @@ sleep 10
 ray job submit --no-wait --runtime-env="${RUNTIME_ENV}" \
   --working-dir "${WORKING_DIR}" \
   -- python3 -m verl.trainer.main_ppo \
-  data.train_files="${TRAIN_DATA_DIR}/test.parquet" \
+  data.train_files="${TRAIN_DATA_DIR}/train.parquet" \
   data.val_files="${TEST_DATA_DIR}/test.parquet" \
   data.train_data_num=null \
   data.val_data_num=null \
