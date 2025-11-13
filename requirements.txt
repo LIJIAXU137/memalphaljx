@@ -169,3 +169,4 @@ pyext==0.7
 
 # python 3.10
 # Downgrading click to 8.2.1 could solves this problem.
+# matplotlib
