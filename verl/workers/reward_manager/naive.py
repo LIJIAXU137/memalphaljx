@@ -17,10 +17,18 @@ import os
 import torch
 import numpy as np
 import re
+import logging
+import traceback
 from verl import DataProto
 from verl.utils.reward_score import default_compute_score
 from verl.workers.reward_manager import register
 from openai import OpenAI
+import dotenv
+
+dotenv.load_dotenv()
+logger = logging.getLogger(__name__)
+
+
 
 # Add import for memory agent bench evaluation
 from memalpha.llm_agent.metrics import evaluate_wrt_source, _extract_answer_from_response
@@ -172,10 +180,22 @@ class NaiveRewardManager:
         self.generative_reward = generative_reward
         self.threshold = threshold
 
+        os.environ["QWEN_URL"] = "http://localhost:8081/v1"
+
         self.client = OpenAI(
             base_url=os.getenv("QWEN_URL"),
             api_key="EMPTY"
         )
+        if not os.getenv("QWEN_URL"):
+            logger.error("QWEN_URL 环境变量未设置。NaiveRewardManager 将无法调用本地 OpenAI 兼容端点，某些数据源（如 lme_train）会在打分时尝试访问默认 OpenAI 域，可能导致 403/地区不支持错误。建议：\n"
+                           "1) 启动本地 vLLM OpenAI 兼容服务并设置 QWEN_URL=http://<host>:<port>/v1；或\n"
+                           "2) 修改打分逻辑避免在线调用；或\n"
+                           "3) 在配置中暂时排除需要在线判别的数据源。")
+            raise RuntimeError("QWEN_URL 环境变量未设置，NaiveRewardManager 无法正常工作。")
+        else:
+            # print(f"NaiveRewardManager using Qwen model at {os.getenv('QWEN_URL')}")
+            logger.info(f"NaiveRewardManager using Qwen model at {os.getenv('QWEN_URL')}")
+            # raise RecursionError(f"NaiveRewardManager using Qwen model at {os.getenv('QWEN_URL')}")
 
     def _compute_score_for_data_source(self, data_source, predicted_answer, gold_answer, question=None):
         """Compute evaluation score based on data source using the same logic as long_context_eval.py."""

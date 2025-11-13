@@ -3,6 +3,8 @@ import re
 import yaml
 import time
 import torch
+import traceback
+import logging
 from typing import List, Dict, Any, Tuple
 from dataclasses import dataclass
 from .tensor_helper import TensorHelper, TensorConfig
@@ -10,6 +12,8 @@ from verl import DataProto
 import requests
 from memory import Memory
 from memalpha.utils import count_tokens
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -232,7 +236,13 @@ class MemoryGenerationManager:
         """
         num_gpus = self.config.num_gpus
         if num_gpus <= 1:
-            return self.actor_rollout_wg.generate_sequences(active_batch)
+            try:
+                return self.actor_rollout_wg.generate_sequences(active_batch)
+            except Exception as e:
+                tb = traceback.format_exc()
+                msg = f"[Ray generate_sequences error (num_gpus<=1)] {e.__class__.__name__}: {e}\n{tb}"
+                logger.error(msg)
+                raise RuntimeError(msg) from None
 
         batch_size = active_batch.batch['input_ids'].shape[0]
         remainder = batch_size % num_gpus
@@ -240,7 +250,13 @@ class MemoryGenerationManager:
         for key in active_batch.batch.keys():
             active_batch.batch[key] = active_batch.batch[key].long()
         if remainder == 0:
-            return self.actor_rollout_wg.generate_sequences(active_batch)
+            try:
+                return self.actor_rollout_wg.generate_sequences(active_batch)
+            except Exception as e:
+                tb = traceback.format_exc()
+                msg = f"[Ray generate_sequences error (divisible batch)] {e.__class__.__name__}: {e}\n{tb}"
+                logger.error(msg)
+                raise RuntimeError(msg) from None
 
         # Add padding sequences
         padding_size = num_gpus - remainder
@@ -257,7 +273,13 @@ class MemoryGenerationManager:
         for key in padded_active_batch.batch.keys():
             padded_active_batch.batch[key] = padded_active_batch.batch[key].long()
 
-        padded_result = self.actor_rollout_wg.generate_sequences(padded_active_batch)
+        try:
+            padded_result = self.actor_rollout_wg.generate_sequences(padded_active_batch)
+        except Exception as e:
+            tb = traceback.format_exc()
+            msg = f"[Ray generate_sequences error (padded batch)] {e.__class__.__name__}: {e}\n{tb}"
+            logger.error(msg)
+            raise RuntimeError(msg) from None
 
         # Remove padding from result
         result_dict = {}
@@ -284,8 +306,25 @@ class MemoryGenerationManager:
         # Retry up to 3 times if results are empty
         max_retries = 3
         for attempt in range(max_retries):
-            response = requests.post(self.config.respond_url, json=payload)
-            results = response.json().get('result', [])
+            response = None
+            try:
+                response = requests.post(self.config.respond_url, json=payload)
+                status = response.status_code
+                body_snip = response.text[:2000] if response is not None else ""
+                # Raise for non-2xx to surface server-side errors clearly
+                response.raise_for_status()
+                data = response.json()
+                results = data.get('result', []) if isinstance(data, dict) else []
+            except Exception as e:
+                tb = traceback.format_exc()
+                msg = (
+                    f"[respond_url error] attempt={attempt+1}/{max_retries} "
+                    f"status={getattr(response, 'status_code', 'NA')} body_snip={body_snip if response is not None else 'NA'}\n"
+                    f"{e.__class__.__name__}: {e}\n{tb}"
+                )
+                logger.error(msg)
+                # 直接抛出以便在 driver 侧看见完整堆栈
+                raise RuntimeError(msg) from None
 
             if len(results) > 0:
                 break
@@ -323,18 +362,26 @@ class MemoryGenerationManager:
                     if 'memory_type' in fc['arguments']:
                         fc['arguments']['memory_type'] = fc['arguments']['memory_type'].replace("_memory", "")
 
-        response = requests.post(
-            self.config.analyze_function_url,
-            json={'batch': function_calls},
-            headers={'Content-Type': 'application/json'},
-        )
-
-        if response.status_code == 200:
+        response = None
+        try:
+            response = requests.post(
+                self.config.analyze_function_url,
+                json={'batch': function_calls},
+                headers={'Content-Type': 'application/json'},
+            )
+            body_snip = response.text[:2000] if response is not None else ""
+            response.raise_for_status()
             result = response.json()
             return result['scores']
-        else:
-            print(f"[WARNING] Analyze function endpoint returned status {response.status_code}: {response.text}")
-            return [0.0] * len(function_calls)
+        except Exception as e:
+            tb = traceback.format_exc()
+            msg = (
+                f"[analyze_function_url error] status={getattr(response, 'status_code', 'NA')} "
+                f"body_snip={body_snip if response is not None else 'NA'}\n{e.__class__.__name__}: {e}\n{tb}"
+            )
+            logger.error(msg)
+            # 直接抛错，便于定位。若希望容错，可改为返回全 0。
+            raise RuntimeError(msg) from None
 
     def run_memory_loop(self, gen_batch, chunks: List[List[str]], questions_and_answers: List[List[dict]], data_sources: List[str], num_gpus: int = 1) -> DataProto:
         """Run memory agent loop to process chunks and perform memory operations."""

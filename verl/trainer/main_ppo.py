@@ -66,137 +66,145 @@ def run_ppo(config) -> None:
 @ray.remote(num_cpus=1)  # please make sure main_task is not scheduled on head
 class TaskRunner:
     def run(self, config):
-        # Print the initial configuration. `resolve=True` will evaluate symbolic values.
-        from pprint import pprint
+        import traceback
+        try:
+            # Print the initial configuration. `resolve=True` will evaluate symbolic values.
+            from pprint import pprint
 
-        from omegaconf import OmegaConf
+            from omegaconf import OmegaConf
 
-        from verl.utils.fs import copy_to_local
+            from verl.utils.fs import copy_to_local
 
-        print(f"TaskRunner hostname: {socket.gethostname()}, PID: {os.getpid()}")
+            print(f"TaskRunner hostname: {socket.gethostname()}, PID: {os.getpid()}")
 
-        pprint(OmegaConf.to_container(config, resolve=True))
+            pprint(OmegaConf.to_container(config, resolve=True))
 
-        OmegaConf.resolve(config)
+            OmegaConf.resolve(config)
 
-        # Download the checkpoint from HDFS to the local machine.
-        # `use_shm` determines whether to use shared memory, which could lead to faster model loading if turned on
-        local_path = copy_to_local(config.actor_rollout_ref.model.path, use_shm=config.actor_rollout_ref.model.get("use_shm", False))
+            # Download the checkpoint from HDFS to the local machine.
+            # `use_shm` determines whether to use shared memory, which could lead to faster model loading if turned on
+            local_path = copy_to_local(config.actor_rollout_ref.model.path, use_shm=config.actor_rollout_ref.model.get("use_shm", False))
 
-        # Instantiate the tokenizer and processor.
-        from verl.utils import hf_processor, hf_tokenizer
+            # Instantiate the tokenizer and processor.
+            from verl.utils import hf_processor, hf_tokenizer
 
-        trust_remote_code = config.data.get("trust_remote_code", False)
-        tokenizer = hf_tokenizer(local_path, trust_remote_code=trust_remote_code)
-        # Used for multimodal LLM, could be None
-        processor = hf_processor(local_path, trust_remote_code=trust_remote_code, use_fast=True)
+            trust_remote_code = config.data.get("trust_remote_code", False)
+            tokenizer = hf_tokenizer(local_path, trust_remote_code=trust_remote_code)
+            # Used for multimodal LLM, could be None
+            processor = hf_processor(local_path, trust_remote_code=trust_remote_code, use_fast=True)
 
-        # Version validation for vllm.
-        if config.actor_rollout_ref.rollout.name in ["vllm"]:
-            from verl.utils.vllm_utils import is_version_ge
+            # Version validation for vllm.
+            if config.actor_rollout_ref.rollout.name in ["vllm"]:
+                from verl.utils.vllm_utils import is_version_ge
 
-            if config.actor_rollout_ref.model.get("lora_rank", 0) > 0:
-                if not is_version_ge(pkg="vllm", minver="0.7.3"):
-                    raise NotImplementedError("PPO LoRA is not supported before vllm 0.7.3")
+                if config.actor_rollout_ref.model.get("lora_rank", 0) > 0:
+                    if not is_version_ge(pkg="vllm", minver="0.7.3"):
+                        raise NotImplementedError("PPO LoRA is not supported before vllm 0.7.3")
 
-        # Define worker classes based on the actor strategy.
-        if config.actor_rollout_ref.actor.strategy in ["fsdp", "fsdp2"]:
-            assert config.critic.strategy in ["fsdp", "fsdp2"]
-            from verl.single_controller.ray import RayWorkerGroup
-            from verl.workers.fsdp_workers import ActorRolloutRefWorker, AsyncActorRolloutRefWorker, CriticWorker
+            # Define worker classes based on the actor strategy.
+            if config.actor_rollout_ref.actor.strategy in ["fsdp", "fsdp2"]:
+                assert config.critic.strategy in ["fsdp", "fsdp2"]
+                from verl.single_controller.ray import RayWorkerGroup
+                from verl.workers.fsdp_workers import ActorRolloutRefWorker, AsyncActorRolloutRefWorker, CriticWorker
 
-            actor_rollout_cls = AsyncActorRolloutRefWorker if config.actor_rollout_ref.rollout.mode == "async" else ActorRolloutRefWorker
-            ray_worker_group_cls = RayWorkerGroup
+                actor_rollout_cls = AsyncActorRolloutRefWorker if config.actor_rollout_ref.rollout.mode == "async" else ActorRolloutRefWorker
+                ray_worker_group_cls = RayWorkerGroup
 
-        elif config.actor_rollout_ref.actor.strategy == "megatron":
-            assert config.actor_rollout_ref.actor.strategy == config.critic.strategy
-            from verl.single_controller.ray.megatron import NVMegatronRayWorkerGroup
-            from verl.workers.megatron_workers import ActorRolloutRefWorker, AsyncActorRolloutRefWorker, CriticWorker
+            elif config.actor_rollout_ref.actor.strategy == "megatron":
+                assert config.actor_rollout_ref.actor.strategy == config.critic.strategy
+                from verl.single_controller.ray.megatron import NVMegatronRayWorkerGroup
+                from verl.workers.megatron_workers import ActorRolloutRefWorker, AsyncActorRolloutRefWorker, CriticWorker
 
-            actor_rollout_cls = AsyncActorRolloutRefWorker if config.actor_rollout_ref.rollout.mode == "async" else ActorRolloutRefWorker
-            ray_worker_group_cls = NVMegatronRayWorkerGroup
+                actor_rollout_cls = AsyncActorRolloutRefWorker if config.actor_rollout_ref.rollout.mode == "async" else ActorRolloutRefWorker
+                ray_worker_group_cls = NVMegatronRayWorkerGroup
 
-        else:
-            raise NotImplementedError
-
-        from verl.trainer.ppo.ray_trainer import ResourcePoolManager, Role
-
-        # Map roles to their corresponding remote worker classes.
-        role_worker_mapping = {
-            Role.ActorRollout: ray.remote(actor_rollout_cls),
-            Role.Critic: ray.remote(CriticWorker),
-        }
-
-        # Define the resource pool specification.
-        # Map roles to the resource pool.
-        global_pool_id = "global_pool"
-        resource_pool_spec = {
-            global_pool_id: [config.trainer.n_gpus_per_node] * config.trainer.nnodes,
-        }
-        mapping = {
-            Role.ActorRollout: global_pool_id,
-            Role.Critic: global_pool_id,
-        }
-
-        # We should adopt a multi-source reward function here:
-        # - for rule-based rm, we directly call a reward score
-        # - for model-based rm, we call a model
-        # - for code related prompt, we send to a sandbox if there are test cases
-        # finally, we combine all the rewards together
-        # The reward type depends on the tag of the data
-        if config.reward_model.enable:
-            if config.reward_model.strategy in ["fsdp", "fsdp2"]:
-                from verl.workers.fsdp_workers import RewardModelWorker
-            elif config.reward_model.strategy == "megatron":
-                from verl.workers.megatron_workers import RewardModelWorker
             else:
                 raise NotImplementedError
-            role_worker_mapping[Role.RewardModel] = ray.remote(RewardModelWorker)
-            mapping[Role.RewardModel] = global_pool_id
 
-        # Add a reference policy worker if KL loss or KL reward is used.
-        if config.algorithm.use_kl_in_reward or config.actor_rollout_ref.actor.use_kl_loss:
-            role_worker_mapping[Role.RefPolicy] = ray.remote(ActorRolloutRefWorker)
-            mapping[Role.RefPolicy] = global_pool_id
+            from verl.trainer.ppo.ray_trainer import ResourcePoolManager, Role
 
-        # Load the reward manager for training and validation.
-        reward_fn = load_reward_manager(config, tokenizer, num_examine=0,
-            return_separate_scores=False, 
-            compression_ratio_weight=config.reward_model.get("compression_ratio_weight", 1.0),
-            function_content_reward_weight=config.reward_model.get("function_content_reward_weight", 1.0),
-            threshold=config.reward_model.get("threshold", None),
-            generative_reward=config.reward_model.get("generative_reward", False),
-            **config.reward_model.get("reward_kwargs", {}))
-        val_reward_fn = load_reward_manager(config, tokenizer, num_examine=1, return_separate_scores=True, **config.reward_model.get("reward_kwargs", {}))
-        resource_pool_manager = ResourcePoolManager(resource_pool_spec=resource_pool_spec, mapping=mapping)
+            # Map roles to their corresponding remote worker classes.
+            role_worker_mapping = {
+                Role.ActorRollout: ray.remote(actor_rollout_cls),
+                Role.Critic: ray.remote(CriticWorker),
+            }
 
-        from verl.utils.dataset.rl_dataset import collate_fn
+            # Define the resource pool specification.
+            # Map roles to the resource pool.
+            global_pool_id = "global_pool"
+            resource_pool_spec = {
+                global_pool_id: [config.trainer.n_gpus_per_node] * config.trainer.nnodes,
+            }
+            mapping = {
+                Role.ActorRollout: global_pool_id,
+                Role.Critic: global_pool_id,
+            }
 
-        # Create training and validation datasets.
-        train_dataset = create_rl_dataset(config.data.train_files, config.data, tokenizer, processor)
-        val_dataset = create_rl_dataset(config.data.val_files, config.data, tokenizer, processor)
-        train_sampler = create_rl_sampler(config.data, train_dataset)
+            # We should adopt a multi-source reward function here:
+            # - for rule-based rm, we directly call a reward score
+            # - for model-based rm, we call a model
+            # - for code related prompt, we send to a sandbox if there are test cases
+            # finally, we combine all the rewards together
+            # The reward type depends on the tag of the data
+            if config.reward_model.enable:
+                if config.reward_model.strategy in ["fsdp", "fsdp2"]:
+                    from verl.workers.fsdp_workers import RewardModelWorker
+                elif config.reward_model.strategy == "megatron":
+                    from verl.workers.megatron_workers import RewardModelWorker
+                else:
+                    raise NotImplementedError
+                role_worker_mapping[Role.RewardModel] = ray.remote(RewardModelWorker)
+                mapping[Role.RewardModel] = global_pool_id
 
-        # Initialize the PPO trainer.
-        trainer = RayPPOTrainer(
-            config=config,
-            tokenizer=tokenizer,
-            processor=processor,
-            role_worker_mapping=role_worker_mapping,
-            resource_pool_manager=resource_pool_manager,
-            ray_worker_group_cls=ray_worker_group_cls,
-            reward_fn=reward_fn,
-            val_reward_fn=val_reward_fn,
-            train_dataset=train_dataset,
-            val_dataset=val_dataset,
-            collate_fn=collate_fn,
-            train_sampler=train_sampler,
-            device_name=config.trainer.device,
-        )
-        # Initialize the workers of the trainer.
-        trainer.init_workers()
-        # Start the training process.
-        trainer.fit()
+            # Add a reference policy worker if KL loss or KL reward is used.
+            if config.algorithm.use_kl_in_reward or config.actor_rollout_ref.actor.use_kl_loss:
+                role_worker_mapping[Role.RefPolicy] = ray.remote(ActorRolloutRefWorker)
+                mapping[Role.RefPolicy] = global_pool_id
+
+            # Load the reward manager for training and validation.
+            reward_fn = load_reward_manager(config, tokenizer, num_examine=0,
+                return_separate_scores=False, 
+                compression_ratio_weight=config.reward_model.get("compression_ratio_weight", 1.0),
+                function_content_reward_weight=config.reward_model.get("function_content_reward_weight", 1.0),
+                threshold=config.reward_model.get("threshold", None),
+                generative_reward=config.reward_model.get("generative_reward", False),
+                **config.reward_model.get("reward_kwargs", {}))
+            val_reward_fn = load_reward_manager(config, tokenizer, num_examine=1, return_separate_scores=True, **config.reward_model.get("reward_kwargs", {}))
+            resource_pool_manager = ResourcePoolManager(resource_pool_spec=resource_pool_spec, mapping=mapping)
+
+            from verl.utils.dataset.rl_dataset import collate_fn
+
+            # Create training and validation datasets.
+            train_dataset = create_rl_dataset(config.data.train_files, config.data, tokenizer, processor)
+            val_dataset = create_rl_dataset(config.data.val_files, config.data, tokenizer, processor)
+            train_sampler = create_rl_sampler(config.data, train_dataset)
+
+            # Initialize the PPO trainer.
+            trainer = RayPPOTrainer(
+                config=config,
+                tokenizer=tokenizer,
+                processor=processor,
+                role_worker_mapping=role_worker_mapping,
+                resource_pool_manager=resource_pool_manager,
+                ray_worker_group_cls=ray_worker_group_cls,
+                reward_fn=reward_fn,
+                val_reward_fn=val_reward_fn,
+                train_dataset=train_dataset,
+                val_dataset=val_dataset,
+                collate_fn=collate_fn,
+                train_sampler=train_sampler,
+                device_name=config.trainer.device,
+            )
+            # Initialize the workers of the trainer.
+            trainer.init_workers()
+            # Start the training process.
+            trainer.fit()
+        except Exception as e:
+            tb = traceback.format_exc()
+            msg = f"[TaskRunner.run fatal error] {e.__class__.__name__}: {e}\n{tb}"
+            print(msg, flush=True)
+            # 统一转为 RuntimeError，避免 Ray 反序列化第三方异常失败
+            raise RuntimeError(msg) from None
 
 
 def create_rl_dataset(data_paths, data_config, tokenizer, processor):
