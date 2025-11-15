@@ -180,22 +180,13 @@ class NaiveRewardManager:
         self.generative_reward = generative_reward
         self.threshold = threshold
 
-        os.environ["QWEN_URL"] = "http://localhost:8081/v1"
+        os.environ["QWEN_URL"] = "http://localhost:4000/v1"
 
         self.client = OpenAI(
             base_url=os.getenv("QWEN_URL"),
             api_key="EMPTY"
         )
-        if not os.getenv("QWEN_URL"):
-            logger.error("QWEN_URL 环境变量未设置。NaiveRewardManager 将无法调用本地 OpenAI 兼容端点，某些数据源（如 lme_train）会在打分时尝试访问默认 OpenAI 域，可能导致 403/地区不支持错误。建议：\n"
-                           "1) 启动本地 vLLM OpenAI 兼容服务并设置 QWEN_URL=http://<host>:<port>/v1；或\n"
-                           "2) 修改打分逻辑避免在线调用；或\n"
-                           "3) 在配置中暂时排除需要在线判别的数据源。")
-            raise RuntimeError("QWEN_URL 环境变量未设置，NaiveRewardManager 无法正常工作。")
-        else:
-            # print(f"NaiveRewardManager using Qwen model at {os.getenv('QWEN_URL')}")
-            logger.info(f"NaiveRewardManager using Qwen model at {os.getenv('QWEN_URL')}")
-            # raise RecursionError(f"NaiveRewardManager using Qwen model at {os.getenv('QWEN_URL')}")
+
 
     def _compute_score_for_data_source(self, data_source, predicted_answer, gold_answer, question=None):
         """Compute evaluation score based on data source using the same logic as long_context_eval.py."""
@@ -232,7 +223,7 @@ class NaiveRewardManager:
 
             return 1.0 if extracted_answer == gold_num else 0.0
 
-        elif data_source == 'lme_train':
+        elif data_source == 'lme_train' or data_source == 'zh4o':
             template = "I will give you a question, a rubric for desired personalized response, and a response from a model. Please answer yes if the response satisfies the desired response. Otherwise, answer no. The model does not need to reflect all the points in the rubric. The response is correct as long as it recalls and utilizes the user's personal information correctly.\n\nQuestion: {}\n\nRubric: {}\n\nModel Response: {}\n\nIs the model response correct? Answer yes or no only."
             prompt = template.format(question, gold_answer, predicted_answer)
 
@@ -413,67 +404,3 @@ class NaiveRewardManager:
                     return reward_tensor, compression_ratio_reward_scores, all_function_call_rewards
 
 
-        # reward_extra_info = defaultdict(list)
-
-        # already_print_data_sources = {}
-
-        # for i in range(len(data)):
-        #     data_item = data[i]  # DataProtoItem
-
-        #     prompt_ids = data_item.batch["prompts"]
-
-        #     prompt_length = prompt_ids.shape[-1]
-
-        #     valid_prompt_length = data_item.batch["attention_mask"][:prompt_length].sum()
-        #     valid_prompt_ids = prompt_ids[-valid_prompt_length:]
-
-        #     response_ids = data_item.batch["responses"]
-        #     valid_response_length = data_item.batch["attention_mask"][prompt_length:].sum()
-        #     valid_response_ids = response_ids[:valid_response_length]
-
-        #     # decode
-        #     prompt_str = self.tokenizer.decode(valid_prompt_ids, skip_special_tokens=True)
-        #     response_str = self.tokenizer.decode(valid_response_ids, skip_special_tokens=True)
-
-        #     ground_truth = data_item.non_tensor_batch["reward_model"]["ground_truth"]
-        #     data_source = data_item.non_tensor_batch[self.reward_fn_key]
-        #     extra_info = data_item.non_tensor_batch.get("extra_info", None)
-
-        #     score = self.compute_score(
-        #         data_source=data_source,
-        #         solution_str=response_str,
-        #         ground_truth=ground_truth,
-        #         extra_info=extra_info,
-        #     )
-
-        #     if isinstance(score, dict):
-        #         reward = score["score"]
-        #         # Store the information including original reward
-        #         for key, value in score.items():
-        #             reward_extra_info[key].append(value)
-        #     else:
-        #         reward = score
-
-        #     reward_tensor[i, valid_response_length - 1] = reward
-
-        #     if data_source not in already_print_data_sources:
-        #         already_print_data_sources[data_source] = 0
-
-        #     if already_print_data_sources[data_source] < self.num_examine:
-        #         already_print_data_sources[data_source] += 1
-        #         print("[prompt]", prompt_str)
-        #         print("[response]", response_str)
-        #         print("[ground_truth]", ground_truth)
-        #         if isinstance(score, dict):
-        #             for key, value in score.items():
-        #                 print(f"[{key}]", value)
-        #         else:
-        #             print("[score]", score)
-
-        # if return_dict:
-        #     return {
-        #         "reward_tensor": reward_tensor,
-        #         "reward_extra_info": reward_extra_info,
-        #     }
-        # else:
-        #     return reward_tensor

@@ -246,7 +246,7 @@ class SGLangRollout(BaseRollout):
         model_hf_config,
         port=None,
         trust_remote_code: bool = False,
-        device_mesh: DeviceMesh | None = None,
+        device_mesh: Optional[DeviceMesh] = None,
         **kwargs,
     ):
         """Synchronized SGLang rollout engine.

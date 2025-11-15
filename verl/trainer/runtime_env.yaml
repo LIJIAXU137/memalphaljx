@@ -1,7 +1,17 @@
-working_dir: /gemini/space/wangqiyi/Mem-alpha
-excludes: ["/.git/", "/__pycache__/", "*.pyc"]
+working_dir: /gemini/space/lijiaxu/Mem-alpha
+excludes: 
+  - "/.git/"
+  - "/__pycache__/"
+  - "*.pyc"
+  - "/ckpt/"
+  - "/data/memalpha/qwen3-4b-1node-4gpu-compression0.05-content0.1/"
+  - "/wandb/"
+  - "*.pt"
+  - "*.pth"
+  - "*.bin"
+  - "*.safetensors"
 env_vars:
   TORCH_NCCL_AVOID_RECORD_STREAMS: "1"
-  PYTHONPATH: "/gemini/space/wangqiyi/Mem-alpha"
+  PYTHONPATH: "/gemini/space/lijiaxu/Mem-alpha"
   # If you are using vllm<=0.6.3, you might need to set the following environment variable to avoid bugs:
   # VLLM_ATTENTION_BACKEND: "XFORMERS"

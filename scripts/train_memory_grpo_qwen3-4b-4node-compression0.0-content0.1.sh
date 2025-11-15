@@ -1,4 +1,4 @@
-python memory_server.py --server_url http://localhost:8001/v1 \
+nohup python memory_server.py --port 5005 --server_url http://localhost:4000/v1 \
   > server_outputs.log 2>&1 &
 
 #!/usr/bin/env bash

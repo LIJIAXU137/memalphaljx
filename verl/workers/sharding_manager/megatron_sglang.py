@@ -20,6 +20,7 @@ This file contains a Megatron style Hybrid Engine that shares the weights of the
 import asyncio
 import logging
 import os
+from typing import Optional
 
 from sglang.srt.entrypoints.engine import Engine
 from torch import nn
@@ -55,7 +56,7 @@ class MegatronSGLangShardingManager(BaseShardingManager):
         transformer_config,
         layer_name_mapping,
         weight_converter,
-        device_mesh: DeviceMesh | None = None,
+        device_mesh: Optional[DeviceMesh] = None,
         offload_param: bool = False,
     ):
         self.actor_module = actor_module

@@ -1,22 +1,16 @@
 #!/usr/bin/env bash
-# Single-node 6-GPU training script (uses GPUs 1,2,3,4,5,6)
+# Single-node 4-GPU training script (uses GPUs 1,2,3,4)
 # Preserves the style and functionality of the multi-node script, adapted for 1 node.
 
 set -xeuo pipefail
 
-# Select GPUs 1-6 explicitly
-export CUDA_VISIBLE_DEVICES=1,2,3,4,5,6
+# Select GPUs 1-4 explicitly
+export CUDA_VISIBLE_DEVICES=1,2,3,4
 
 # Bypass proxy for localhost calls to avoid Squid/HTTP proxy interference
 export NO_PROXY=127.0.0.1,localhost
 export no_proxy=127.0.0.1,localhost
 
-# # Start memory server (Qwen via OpenAI-compatible endpoint). Adjust --server_url to your backend.
-# # The memory server itself will expose HTTP endpoints on port 5005 by default.
-# # Logs are redirected to server_outputs.log.
-# python memory_server.py \
-#   --server_url http://localhost:8081/v1 \
-#   > server_outputs.log 2>&1 &
 
 # --- Experiment knobs ---
 compression_ratio_weight=0.05
@@ -25,20 +19,20 @@ sub_sample_question_ratio=0.2
 
 # Project and experiment configuration
 project_name='Mem-alpha'
-exp_name="qwen3-4b-1node-6gpu-compression${compression_ratio_weight}-content${function_content_reward_weight}"
+exp_name="qwen3-4b-1node-4gpu-compression${compression_ratio_weight}-content${function_content_reward_weight}"
 
 # Memory-specific configurations
-export WANDB_API_KEY="177bd00544c4560df97144c0c417eabf7bd1cc07"
+export WANDB_API_KEY="2639319e5c431af3ea5a25aa004b985328a8067c"
 export WANDB_PROJECT="${project_name}"
 export WANDB_NAME="${exp_name}"
 export BASE_MODEL='/gemini/space/model_zoo/Qwen3-4B'
 export EXPERIMENT_NAME="${exp_name}"
 
 # Data paths (adjust to your environment)
-export DATA_DIR='/gemini/space/wangqiyi/Mem-alpha/data/memalpha'
+export DATA_DIR='/gemini/space/lijiaxu/Mem-alpha/data/memalpha'
 export ROLLOUT_DATA_DIR="${DATA_DIR}/${exp_name}"
-TRAIN_DATA_DIR='/gemini/space/wangqiyi/Mem-alpha/data/memalpha_debug/'
-TEST_DATA_DIR='/gemini/space/wangqiyi/Mem-alpha/data/memalpha_debug/'
+TRAIN_DATA_DIR='/gemini/space/lijiaxu/Mem-alpha/data/memalpha/'
+TEST_DATA_DIR='/gemini/space/lijiaxu/Mem-alpha/data/memalpha/'
 
 # Algorithm parameters
 adv_estimator=grpo
@@ -59,21 +53,21 @@ respond_url="http://127.0.0.1:5005/batch_process"
 analyze_function_url="http://127.0.0.1:5005/analyze_function"
 use_memory_mode=true
 do_search=true
-customized_grpo_rollout_n=2
+customized_grpo_rollout_n=8
 
-# Batch sizes (must be divisible by minimal batch size = n_gpus * micro_batch_per_gpu = 6*1=6)
-train_batch_size=6
-val_batch_size=6
+
+train_batch_size=32
+val_batch_size=32
 
 # Ray configuration (single node)
 RAY_ADDRESS=${RAY_ADDRESS:-""}
-WORKING_DIR="/gemini/space/wangqiyi/Mem-alpha"
+WORKING_DIR="/gemini/space/lijiaxu/Mem-alpha"
 RUNTIME_ENV=${RUNTIME_ENV:-"${WORKING_DIR}/verl/trainer/runtime_env.yaml"}
 NNODES=1  # single node
 
 # Model and checkpoint paths
 MODEL_PATH=${MODEL_PATH:-"${BASE_MODEL}"}
-CKPTS_DIR=${CKPTS_DIR:-"/gemini/space/wangqiyi/ckpt/${exp_name}"}
+CKPTS_DIR=${CKPTS_DIR:-"/gemini/space/lijiaxu/Mem-alpha/ckpt/${exp_name}"}
 
 # Training parameters
 temperature=1.0
@@ -90,11 +84,10 @@ echo "Starting Ray head on single node"
 # Stop any existing Ray processes
 ray stop || true
 
-# 清理上一次的临时 session 目录（确保不被旧包污染）
+
 rm -rf /tmp/ray/session_latest || true
 
-# 可选：如果你怀疑 runtime_env 包缓存影响，也可以清理本地 ray 缓存（会重新打包，稍慢）
-# rm -rf ~/.cache/ray || true
+
 
 # 打开更完整的异常栈（Hydra）
 export HYDRA_FULL_ERROR=1
@@ -129,7 +122,7 @@ ray job submit --no-wait --runtime-env="${RUNTIME_ENV}" \
   actor_rollout_ref.actor.use_kl_loss=${use_kl_loss} \
   actor_rollout_ref.actor.kl_loss_coef=${kl_loss_coef} \
   actor_rollout_ref.actor.kl_loss_type=${kl_loss_type} \
-  actor_rollout_ref.actor.ppo_mini_batch_size=6 \
+  actor_rollout_ref.actor.ppo_mini_batch_size=32 \
   actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=1 \
   actor_rollout_ref.actor.fsdp_config.param_offload=${offload} \
   actor_rollout_ref.actor.fsdp_config.optimizer_offload=${offload} \
@@ -148,7 +141,7 @@ ray job submit --no-wait --runtime-env="${RUNTIME_ENV}" \
   trainer.val_before_train=false \
   trainer.validation_data_dir="${ROLLOUT_DATA_DIR}/validation" \
   trainer.default_hdfs_dir=null \
-  trainer.n_gpus_per_node=6 \
+  trainer.n_gpus_per_node=4 \
   trainer.nnodes="${NNODES}" \
   trainer.save_freq=1 \
   trainer.test_freq=50 \
@@ -170,6 +163,6 @@ ray job submit --no-wait --runtime-env="${RUNTIME_ENV}" \
 
 # Keep the script alive to maintain Ray head (and observe logs)
 while true; do
-  echo "$(date): Single-node Ray head running (6 GPUs: $CUDA_VISIBLE_DEVICES)"
+  echo "$(date): Single-node Ray head running (4 GPUs: $CUDA_VISIBLE_DEVICES)"
   sleep 60
 done

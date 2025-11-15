@@ -19,6 +19,7 @@ tiktoken==0.9.0
 sentencepiece==0.2.0
 tokenizers==0.21.1
 
+matplotlib
 # Reinforcement Learning and Training
 ray==2.46.0
 tensordict==0.6.2
@@ -28,11 +29,11 @@ wandb==0.19.11
 
 # Megatron and Distributed Training
 megatron-core @ git+https://github.com/NVIDIA/Megatron-LM.git@408eb7186a68ba4d30ee6cc8b05b4de6ba702148
-apex @ git+https://github.com/NVIDIA/apex.git@90055a9188f907e1fd78d9099aa45252efd62efb
+# apex @ git+https://github.com/NVIDIA/apex.git@90055a9188f907e1fd78d9099aa45252efd62efb
 transformer_engine @ git+https://github.com/NVIDIA/TransformerEngine.git@c55e425ac5751c72bfa656560fc7c65ab7d895e9
 
 # Flash Attention
-flash-attn==2.7.4.post1+cu12torch2.6cxx11abiFALSE
+flash-attn==2.7.4.post1
 # flashinfer-python==0.2.2.post1+cu124torch2.6
 flashinfer-python==0.2.2.post1
 xformers==0.0.29.post2
@@ -169,4 +170,6 @@ pyext==0.7
 
 # python 3.10
 # Downgrading click to 8.2.1 could solves this problem.
-# matplotlib
+matplotlib
+aiohttp-cors
+opencensus

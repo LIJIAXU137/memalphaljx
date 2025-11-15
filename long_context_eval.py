@@ -294,7 +294,7 @@ Your answer:
                    "Based on the provided context and examples, learn the classification patterns and "
                    "classify new content according to the established patterns. When providing classification answers, "
                    "use the format \\boxed{label} where label is a single number representing the classification category.")
-        elif data_source == 'lme_train' or data_source.startswith('longmemeval_s'):
+        elif data_source == 'lme_train' or data_source.startswith('longmemeval_s') or data_source == 'zh4o':
             return ("You are a helpful assistant with access to personalized information about the user. "
                    "Use the information from the provided context to answer questions in a personalized manner. "
                    "Make sure to recall and utilize the user's personal information correctly in your responses.")
@@ -669,7 +669,7 @@ Your answer:
 
             return 1.0 if answer_text.lower() in predicted_answer.lower() else 0.0
 
-        elif data_source == 'lme_train' or data_source.startswith('longmemeval_s'):
+        elif data_source == 'lme_train' or data_source.startswith('longmemeval_s') or data_source == 'zh4o':
             # LME Train and LongMemEval datasets - use LLM-based evaluation for personalized responses
             template = "I will give you a question, a rubric for desired personalized response, and a response from a model. Please answer yes if the response satisfies the desired response. Otherwise, answer no. The model does not need to reflect all the points in the rubric. The response is correct as long as it recalls and utilizes the user's personal information correctly.\n\nQuestion: {}\n\nRubric: {}\n\nModel Response: {}\n\nIs the model response correct? Answer yes or no only."
             prompt = template.format(question, gold_answer, predicted_answer)
@@ -825,8 +825,13 @@ Your answer:
             self.test_data = self.test_data[self.test_data['data_source'].str.startswith('longmemeval_s*')]
             print(f"Loaded LongMemEval dataset: {len(self.train_data)} train samples, {len(self.test_data)} test samples")
 
+        elif dataset == 'zh4o':
+            self.train_data = pd.read_parquet('data/zh4o/train.parquet')
+            self.test_data = pd.read_parquet('data/zh4o/test.parquet')
+            print(f"Loaded zh4o dataset: {len(self.train_data)} train samples, {len(self.test_data)} test samples")
+
         else:
-            raise ValueError(f"Unknown dataset: {dataset}. Supported datasets: 'memalpha', 'friends', 'arxiv-classification', 'pubmed-rct', 'wos46985', 'eurlex', 'perltqa', 'narrativeqa', 'cr_train', 'lme_train', 'longmemeval'")
+            raise ValueError(f"Unknown dataset: {dataset}. Supported datasets: 'memalpha', 'friends', 'arxiv-classification', 'pubmed-rct', 'wos46985', 'eurlex', 'perltqa', 'narrativeqa', 'cr_train', 'lme_train', 'longmemeval', 'zh4o'")
 
     async def async_query_memagent(self, prompt, chunks, questions, model_name, tokenizer, data_source=None):
         """Asynchronously query MemAgent model with the given prompt, chunks, and questions"""
@@ -1633,7 +1638,7 @@ def main():
     parser.add_argument('--test_samples', type=int, default=-1,
                        help='Number of test samples to evaluate (-1 for all)')
     parser.add_argument('--dataset', type=str, default='memalpha',
-                       choices=['memalpha', 'friends', 'arxiv-classification', 'pubmed-rct', 'wos46985', 'eurlex', 'booksum', 'detectiveqa', 'perltqa', 'narrativeqa', 'long_range_understanding', 'accurate_retrieval', 'test_time_learning', "cr_train", "lme_train", "longmemeval", 'memoryagentbench'],
+                       choices=['memalpha', 'friends', 'arxiv-classification', 'pubmed-rct', 'wos46985', 'eurlex', 'booksum', 'detectiveqa', 'perltqa', 'narrativeqa', 'long_range_understanding', 'accurate_retrieval', 'test_time_learning', "cr_train", "lme_train", "longmemeval", 'memoryagentbench', 'zh4o'],
                        help='Dataset to use for evaluation')
     parser.add_argument('--force_rescore', action='store_true',
                        help='Force recomputation of all scores (keeping existing predicted answers)')

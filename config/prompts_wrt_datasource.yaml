@@ -76,3 +76,7 @@ icl_trec_coarse_6600shot_balance:
 icl_trec_fine_6400shot_balance:
     query_prompt: "Your core memory is used to store the classification rules of the articles. Identify the meaning of each class and how the article is classified. Fulfill the user's request with the core memory.\n\nWhen answering questions, you should put the final prediction in the format of \\boxed{label}. Note that the label is a single number."
     including_core: true
+
+zh4o:
+    query_prompt: null
+    including_core: true

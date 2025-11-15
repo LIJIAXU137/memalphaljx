@@ -3166,6 +3166,341 @@ def process_lme_train_dataset():
     return processed_data
 
 
+def process_zh4o_dataset():
+    """Process ZH-4O dataset with the same structure as longmemeval_s*"""
+    print("Processing zh4o dataset...")
+
+    # Load the dataset
+    with open("./data/ZH-4O.json", 'r', encoding='utf-8') as f:
+        data = json.load(f)
+
+    # Load the Qwen tokenizer for accurate token counting
+    from transformers import AutoTokenizer
+    qwen_tokenizer = AutoTokenizer.from_pretrained("/gemini/space/model_zoo/Qwen3-8B", trust_remote_code=True)
+
+    def count_tokens_qwen(text):
+        """Count tokens using Qwen3-8b tokenizer"""
+        return len(qwen_tokenizer.encode(text))
+
+    processed_data = []
+
+    # Process each sample
+    for sample_idx, sample in enumerate(tqdm(data, desc="Processing zh4o")):
+        sample_id = sample['sample_id']
+        conversation = sample['conversation']
+        qa_list = sample.get('qa', [])
+
+        # Extract speaker_a and speaker_b
+        speaker_a = conversation.get('speaker_a', '')
+        speaker_b = conversation.get('speaker_b', '')
+
+        # Extract all sessions and their dates
+        session_keys = sorted([k for k in conversation.keys() if re.match(r'session_\d+$', k)], 
+                              key=lambda x: int(re.search(r'\d+', x).group()))
+        
+        haystack_dates = []
+        haystack_sessions = []
+        
+        for session_key in session_keys:
+            session_num = re.search(r'\d+', session_key).group()
+            date_time_key = f'session_{session_num}_date_time'
+            
+            if date_time_key in conversation:
+                date_time = conversation[date_time_key]
+                # Skip if date_time is empty or just whitespace
+                if not date_time or not date_time.strip():
+                    continue
+                    
+                session_turns = conversation[session_key]
+                
+                # Convert session turns to the format expected by chunk processing
+                # Each turn has 'speaker', 'dia_id', 'text'
+                # We need to convert to 'role' and 'content' format
+                converted_turns = []
+                for turn in session_turns:
+                    converted_turns.append({
+                        'role': turn['speaker'],  # Use speaker directly as role
+                        'content': turn['text']
+                    })
+                
+                haystack_dates.append(date_time)
+                haystack_sessions.append(converted_turns)
+
+        # Build the context in the same format as longmemeval_s*
+        # Alternating list: [timestamp:str, session:list, timestamp:str, session:list, ...]
+        all_context = []
+        for date, session in zip(haystack_dates, haystack_sessions):
+            all_context.append(date)
+            all_context.append(session)
+
+        # Process each session to create chunks (following longmemeval_s* logic)
+        def render_session(timestamp_str, turns, continuation=False):
+            header = f"[Dialogue at timestamp {timestamp_str}]"
+            # Use the actual speaker name (not capitalized, as it's already the speaker name)
+            turns_text = "\n".join(
+                f"<{turn['role']}>{turn['content']}" for turn in turns
+            )
+            return f"{header}\n{turns_text}"
+
+        def split_large_turn(turn, max_tokens=2048):
+            """Split a large turn into smaller chunks while preserving structure"""
+            content = turn['content']
+            role = turn['role']
+
+            # If the turn is small enough, return as is
+            test_turn = {'role': role, 'content': content}
+            if count_tokens_qwen(f"<{role}>{content}") <= max_tokens - 150:  # Leave some buffer for headers
+                return [test_turn]
+
+            # Split content into sentences or smaller chunks
+            # Try to split by sentences first
+            sentences = re.split(r'(?<=[.!?。！？])\s+', content)
+
+            split_turns = []
+            current_content = ""
+
+            for sentence in sentences:
+                test_content = current_content + (" " if current_content else "") + sentence
+                test_text = f"<{role}>{test_content}"
+
+                if count_tokens_qwen(test_text) <= max_tokens - 150:
+                    current_content = test_content
+                else:
+                    if current_content:
+                        # Save current chunk
+                        split_turns.append({'role': role, 'content': current_content.strip()})
+                        current_content = sentence
+                    else:
+                        # Single sentence is too long, need to split it further
+                        words = sentence.split()
+                        chunk = ""
+                        for word in words:
+                            test_chunk = chunk + (" " if chunk else "") + word
+                            if count_tokens_qwen(f"<{role}>{test_chunk}") <= max_tokens - 150:
+                                chunk = test_chunk
+                            else:
+                                if chunk:
+                                    split_turns.append({'role': role, 'content': chunk.strip()})
+                                chunk = word
+                        if chunk:
+                            current_content = chunk
+
+            # Add any remaining content
+            if current_content:
+                split_turns.append({'role': role, 'content': current_content.strip()})
+
+            return split_turns
+
+        def split_session_into_segments(timestamp_str, turns):
+            # Split session into segments, splitting large turns if needed
+            # Each segment should be <= 2048 tokens
+            segments = []
+            current_turns = []
+
+            for turn in turns:
+                # Check if this single turn is too large
+                single_turn_text = f"<{turn['role']}>{turn['content']}"
+                if count_tokens_qwen(single_turn_text) > 2048 - 150:  # Leave buffer for header
+                    # Need to split this turn
+                    split_turns = split_large_turn(turn, max_tokens=2048)
+
+                    for split_turn in split_turns:
+                        # Try to add each split part
+                        test_turns = current_turns + [split_turn]
+                        is_cont = len(segments) > 0
+                        candidate_text = render_session(timestamp_str, test_turns, continuation=is_cont)
+
+                        if count_tokens_qwen(candidate_text) <= 2048:
+                            current_turns = test_turns
+                        else:
+                            # Flush current segment and start new one
+                            if current_turns:
+                                # Check if last turn is from speaker_a - if so, move it to next segment
+                                if current_turns[-1]['role'] == speaker_a and len(current_turns) > 1:
+                                    last_turn = current_turns.pop()
+                                    segments.append(render_session(timestamp_str, current_turns, continuation=is_cont))
+                                    current_turns = [last_turn, split_turn]
+                                else:
+                                    segments.append(render_session(timestamp_str, current_turns, continuation=is_cont))
+                                    current_turns = [split_turn]
+                            else:
+                                current_turns = [split_turn]
+                else:
+                    # Normal processing for turns that fit
+                    test_turns = current_turns + [turn]
+                    is_cont = len(segments) > 0
+                    candidate_text = render_session(timestamp_str, test_turns, continuation=is_cont)
+
+                    if count_tokens_qwen(candidate_text) <= 2048:
+                        # Turn fits, add it to current segment
+                        current_turns = test_turns
+                    else:
+                        # Adding this turn would exceed limit
+                        if current_turns:
+                            # Check if last turn is from speaker_a - if so, move it to next segment
+                            if current_turns[-1]['role'] == speaker_a and len(current_turns) > 1:
+                                last_turn = current_turns.pop()
+                                segments.append(render_session(timestamp_str, current_turns, continuation=is_cont))
+                                current_turns = [last_turn, turn]
+                            else:
+                                # Flush current segment and start new one with this turn
+                                segments.append(render_session(timestamp_str, current_turns, continuation=is_cont))
+                                current_turns = [turn]
+                        else:
+                            # This shouldn't happen now since we split large turns
+                            segments.append(render_session(timestamp_str, [turn], continuation=is_cont))
+                            current_turns = []
+
+            # Add any remaining turns as the final segment
+            if current_turns:
+                segments.append(
+                    render_session(timestamp_str, current_turns, continuation=len(segments) > 0)
+                )
+
+            return segments
+
+        # Build segments per session (each <= 2048 tokens), then aggregate into chunks
+        # Aim for chunks around 2048 tokens but enforce a maximum of 2048 tokens
+        chunks = []
+        current_chunk = ""
+        for idx in range(0, len(all_context), 2):
+            ts = all_context[idx]
+            session_turns = all_context[idx + 1]
+            session_segments = split_session_into_segments(ts, session_turns)
+            for segment_text in session_segments:
+                if current_chunk:
+                    candidate = current_chunk + "\n\n" + segment_text
+                else:
+                    candidate = segment_text
+
+                candidate_tokens = count_tokens_qwen(candidate)
+
+                if candidate_tokens > 2048:
+                    # Adding this segment would exceed the maximum
+                    # Save current chunk if it has content
+                    if current_chunk:
+                        chunks.append(current_chunk)
+                    # Start new chunk with this segment
+                    current_chunk = segment_text
+                elif candidate_tokens >= 1800:  # Close enough to target, make it a chunk
+                    chunks.append(candidate)
+                    current_chunk = ""
+                else:
+                    # Still room to add more
+                    current_chunk = candidate
+
+        if current_chunk:
+            chunks.append(current_chunk)
+
+        # Verify all chunks are within token limit
+        for chunk in chunks:
+            token_count = count_tokens_qwen(chunk)
+            if token_count > 2048:
+                print(f"Warning: Chunk in {sample_id} has {token_count} tokens (exceeds 2048)")
+
+        # Format questions and answers from qa list
+        questions_and_answers = []
+        for qa_item in qa_list:
+            questions_and_answers.append({
+                'question': qa_item['question'],
+                'answer': qa_item['answer']
+            })
+
+        # Create instance with instance_id starting from 0
+        instance = {
+            'prompt': "I will provide you with the conversation history between two people and I need you to remember the details of the conversation for future reference.",
+            'instance_id': sample_idx,  # Start from 0, increment by 1
+            'context_chunks': chunks,
+            'questions_and_answers': questions_and_answers,
+            'num_chunks': len(chunks),
+            'num_questions': len(questions_and_answers),
+            'data_source': 'zh4o',
+            'metadata': {
+                'source': 'zh4o',
+                'sample_id': sample_id,
+                'speaker_a': speaker_a,
+                'speaker_b': speaker_b,
+                'haystack_dates': haystack_dates
+            }
+        }
+
+        processed_data.append(instance)
+
+    print(f"\nProcessed {len(processed_data)} instances from zh4o dataset")
+    
+    # Split dataset into train and test (8 train, 20 test)
+    n_total = len(processed_data)
+    n_train = 8  # 8 instances for training
+    n_test = 20  # 20 instances for test
+    
+    if n_total != n_train + n_test:
+        print(f"Warning: Total instances ({n_total}) doesn't match train ({n_train}) + test ({n_test})")
+    
+    # Shuffle the data
+    random.seed(42)
+    random.shuffle(processed_data)
+    
+    train_data = processed_data[:n_train]
+    test_data = processed_data[n_train:n_train+n_test]
+    
+    print(f"\nDataset split:")
+    print(f"Training set: {len(train_data)} instances ({len(train_data)/n_total*100:.1f}%)")
+    print(f"Test set: {len(test_data)} instances ({len(test_data)/n_total*100:.1f}%)")
+    
+    # Create output directory
+    output_dir = "./data/zh4o"
+    os.makedirs(output_dir, exist_ok=True)
+    
+    # Save as JSON files
+    train_json_path = os.path.join(output_dir, "train.json")
+    test_json_path = os.path.join(output_dir, "test.json")
+    
+    with open(train_json_path, 'w', encoding='utf-8') as f:
+        json.dump(train_data, f, indent=2, ensure_ascii=False)
+    print(f"Saved training JSON to {train_json_path}")
+    
+    with open(test_json_path, 'w', encoding='utf-8') as f:
+        json.dump(test_data, f, indent=2, ensure_ascii=False)
+    print(f"Saved test JSON to {test_json_path}")
+    
+    # Convert to DataFrame format and save as parquet
+    def instances_to_dataframe(instances):
+        """Convert instances to DataFrame format suitable for parquet"""
+        rows = []
+        for instance in instances:
+            # Convert chunks and questions_and_answers to JSON strings for parquet storage
+            chunks_str = json.dumps(instance['context_chunks'], ensure_ascii=False)
+            qa_str = json.dumps(instance['questions_and_answers'], ensure_ascii=False)
+            metadata_str = json.dumps(instance['metadata'], ensure_ascii=False)
+            
+            row = {
+                'instance_id': instance['instance_id'],
+                'prompt': instance['prompt'],
+                'chunks': chunks_str,
+                'questions_and_answers': qa_str,
+                'data_source': instance.get('data_source', instance['metadata']['source']),
+                'metadata': metadata_str,
+                'num_chunks': len(instance['context_chunks']),
+                'num_questions': len(instance['questions_and_answers'])
+            }
+            rows.append(row)
+        return pd.DataFrame(rows)
+    
+    train_df = instances_to_dataframe(train_data)
+    test_df = instances_to_dataframe(test_data)
+    
+    train_parquet_path = os.path.join(output_dir, "train.parquet")
+    test_parquet_path = os.path.join(output_dir, "test.parquet")
+    
+    train_df.to_parquet(train_parquet_path, index=False)
+    test_df.to_parquet(test_parquet_path, index=False)
+    
+    print(f"Saved training parquet to {train_parquet_path}")
+    print(f"Saved test parquet to {test_parquet_path}")
+    
+    return processed_data
+
+
 def process_memory_agent_bench(split='Accurate_Retrieval'):
 
     ar_ds = load_dataset("ai-hyz/MemoryAgentBench", split=split)

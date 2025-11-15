@@ -186,13 +186,15 @@ class ConversationCreator():
 
         all_queries_and_answers = []
 
-        if self.dataset_name == 'memalpha' or self.dataset_name == 'memalpha_train' or self.dataset_name == 'memalpha_sample' or self.dataset_name == 'memoryagentbench' or self.dataset_name == 'accurate_retrieval' or self.dataset_name == 'test_time_learning' or self.dataset_name == 'long_range_understanding':
+        if self.dataset_name == 'memalpha' or self.dataset_name == 'memalpha_train' or self.dataset_name == 'memalpha_sample' or self.dataset_name == 'memoryagentbench' or self.dataset_name == 'accurate_retrieval' or self.dataset_name == 'test_time_learning' or self.dataset_name == 'long_range_understanding' or self.dataset_name == 'zh4o':
 
             for idx, row in tqdm(self.data.iterrows(), desc=f"Processing {self.dataset_name} Q&A", unit="item", total=len(self.data)):
                 # Parse questions and answers - they're stored as JSON strings in the parquet file
                 qa_pairs = json.loads(row['questions_and_answers']) if isinstance(row['questions_and_answers'], str) else row['questions_and_answers']
                 if 'data_source' in row:
                     data_source = row['data_source']
+                elif self.dataset_name == 'zh4o':
+                    data_source = 'zh4o'
                 elif self.dataset_name == 'memoryagentbench':
                     data_source = 'memoryagentbench'
                 elif self.dataset_name == 'accurate_retrieval':
