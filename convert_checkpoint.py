@@ -10,9 +10,9 @@ Usage:
 
 Example:
     python convert_checkpoint.py \
-        --checkpoint_path "/home/wangyu/ckpt/mem-alpha-grpo-memory-agent-qwen3-4b-no-compression-no-thinking-8node/global_step_40" \
-        --output_dir "/home/wangyu/converted_models/mem-alpha-grpo-qwen3-4b-step40-8node" \
-        --base_model_path "Qwen/Qwen3-4B"
+        --checkpoint_path "/gemini/space/lijiaxu/Mem-alpha/ckpt/qwen3-4b-1node-4gpu-compression0.05-content0.1-zh4o/global_step_7" \
+        --output_dir "/gemini/space/lijiaxu/Mem-alpha/ckpt/qwen3-4b-1node-4gpu-compression0.05-content0.1-zh4o/global_step_7/converted_hf" \
+        --base_model_path "/gemini/space/model_zoo/Qwen3-4B"
 """
 
 import argparse
@@ -92,13 +92,15 @@ def main():
         "--checkpoint_path", 
         type=str, 
         required=True,
-        help="Path to the checkpoint directory (e.g., /path/to/global_step_40)"
+        help="Path to the checkpoint directory (e.g., /path/to/global_step_40)",
+        default="/gemini/space/lijiaxu/Mem-alpha/ckpt/qwen3-4b-1node-4gpu-compression0.05-content0.1-zh4o/global_step_7/actor"
     )
     parser.add_argument(
         "--output_dir", 
         type=str, 
         required=True,
-        help="Directory to save the converted HuggingFace model"
+        help="Directory to save the converted HuggingFace model",
+        default="/gemini/space/lijiaxu/Mem-alpha/ckpt/qwen3-4b-1node-4gpu-compression0.05-content0.1-zh4o/global_step_7/converted_hf"
     )
     parser.add_argument(
         "--base_model_path", 

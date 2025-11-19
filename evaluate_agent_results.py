@@ -26,7 +26,7 @@ class AgentResultsEvaluator:
         # Initialize ROUGE scorer for booksum evaluation
         self.rouge_scorer = rouge_scorer.RougeScorer(['rouge1', 'rouge2', 'rougeL'], use_stemmer=True)
         self.client = OpenAI(
-            base_url=os.getenv("QWEN_API_BASE"),
+            base_url="http://localhost:4000/v1",
             api_key="EMPTY"
         )
 
@@ -101,7 +101,7 @@ class AgentResultsEvaluator:
             else:
                 return 1.0 if gold_answer.lower() in predicted_answer.lower() else 0.0
 
-        elif data_source == 'lme_train' or data_source == 'longmemeval_s*':
+        elif data_source == 'lme_train' or data_source == 'longmemeval_s*' or data_source == 'zh4o':
             template = "I will give you a question, a rubric for desired personalized response, and a response from a model. Please answer yes if the response satisfies the desired response. Otherwise, answer no. The model does not need to reflect all the points in the rubric. The response is correct as long as it recalls and utilizes the user's personal information correctly.\n\nQuestion: {}\n\nRubric: {}\n\nModel Response: {}\n\nIs the model response correct? Answer yes or no only."
             prompt = template.format(question, gold_answer, predicted_answer)
 

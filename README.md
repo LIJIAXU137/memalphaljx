@@ -133,9 +133,18 @@ Evaluate the trained Memalpha-4B model on both datasets:
 # Evaluate on Memalpha dataset
 python main.py --agent_config config/memalpha-qwen3-4b_agent_0.05-0.1.yaml --dataset memalpha
 
+
+CUDA_VISIBLE_DEVICES=3 python main.py --agent_config config/memalpha-qwen3-4b_agent_0.05-0.1_zh4o.yaml --dataset zh4o
+ 
+CUDA_VISIBLE_DEVICES=3 python main.py --agent_config config/qwen3-4B_agent_32B.yaml --dataset zh4o
 # Evaluate on MemoryAgentBench dataset
 python main.py --agent_config config/memalpha-qwen3-4b_agent_0.05-0.1.yaml --dataset memoryagentbench
 ```
+
+python evaluate_agent_results.py \
+  --base_dir /gemini/space/lijiaxu/Mem-alpha/agents \
+  --output evaluation_metrics.json
+
 
 ### Baseline Evaluations
 

@@ -72,9 +72,12 @@ class ConversationCreator():
 
         elif dataset == 'squad':
             self.data = pd.read_parquet("data/memalpha/processed_squad_data_filtered.parquet")
+        elif dataset == 'zh4o':
+            self.data = pd.read_parquet('data/zh4o/test.parquet')
+            print(np.unique(self.data['data_source'].tolist(), return_counts=True))
 
         else:
-            raise ValueError("Unsupported dataset. Please choose 'LOCOMO', 'LongMemEval', 'MemAgent_Bench', 'memalpha', 'memalpha_train', 'memalpha_sample', 'booksum', 'perltqa', 'pubmed-rct', 'narrativeqa', 'squad', or 'friends'.")
+            raise ValueError("Unsupported dataset. Please choose 'LOCOMO', 'LongMemEval', 'MemAgent_Bench', 'memalpha', 'memalpha_train', 'memalpha_sample', 'booksum', 'perltqa', 'pubmed-rct', 'narrativeqa', 'squad', 'zh4o' or 'friends'.")
 
         # initialize this dataset
         # self.templates = TEMPLATES[dataset]
@@ -133,7 +136,7 @@ class ConversationCreator():
         nltk.download('punkt', quiet=True)
         nltk.download('punkt_tab')
 
-        if self.dataset_name == 'memalpha' or self.dataset_name == 'memalpha_train' or self.dataset_name == 'memalpha_sample':
+        if self.dataset_name == 'memalpha' or self.dataset_name == 'memalpha_train' or self.dataset_name == 'memalpha_sample' or self.dataset_name == 'zh4o':
 
             all_chunks = []
             for idx, row in tqdm(self.data.iterrows(), desc=f"Processing {self.dataset_name} chunks", unit="item", total=len(self.data)):

@@ -13,7 +13,7 @@ pkill -f "verl.trainer.main_ppo" || true
 
 # Kill the training script itself if still running
 echo "Killing the training script..."
-pkill -f "train_memory_grpo_qwen3-4b-1node-4gpu-compression0.05-content0.1.sh" || true
+pkill -f "train_memory_grpo_qwen3-4b-1node-4gpu-compression0.05-content0.1_zh4o.sh" || true
 
 # Clean up Ray session directory
 echo "Cleaning up Ray session..."

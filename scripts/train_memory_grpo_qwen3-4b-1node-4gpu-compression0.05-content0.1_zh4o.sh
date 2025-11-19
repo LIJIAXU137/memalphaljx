@@ -5,7 +5,7 @@
 set -xeuo pipefail
 
 # Select GPUs 1-4 explicitly
-export CUDA_VISIBLE_DEVICES=1,2,3,4
+export CUDA_VISIBLE_DEVICES=3,4
 
 # Bypass proxy for localhost calls to avoid Squid/HTTP proxy interference
 export NO_PROXY=127.0.0.1,localhost
@@ -141,7 +141,7 @@ ray job submit --no-wait --runtime-env="${RUNTIME_ENV}" \
   trainer.val_before_train=false \
   trainer.validation_data_dir="${ROLLOUT_DATA_DIR}/validation" \
   trainer.default_hdfs_dir=null \
-  trainer.n_gpus_per_node=4 \
+  trainer.n_gpus_per_node=2 \
   trainer.nnodes="${NNODES}" \
   trainer.save_freq=1 \
   trainer.test_freq=50 \

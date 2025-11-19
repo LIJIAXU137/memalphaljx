@@ -1,6 +1,6 @@
 **/*.whl
 data/
 **/__pycache__/
-agents/
+agents*/
 .env
 ckpt/

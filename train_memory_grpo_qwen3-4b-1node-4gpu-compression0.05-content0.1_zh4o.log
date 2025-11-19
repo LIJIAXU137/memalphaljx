@@ -1,0 +1,2138 @@
+nohup: ignoring input
++ export CUDA_VISIBLE_DEVICES=3,4
++ CUDA_VISIBLE_DEVICES=3,4
++ export NO_PROXY=127.0.0.1,localhost
++ NO_PROXY=127.0.0.1,localhost
++ export no_proxy=127.0.0.1,localhost
++ no_proxy=127.0.0.1,localhost
++ compression_ratio_weight=0.05
++ function_content_reward_weight=0.1
++ sub_sample_question_ratio=0.2
++ project_name=Mem-alpha
++ exp_name=qwen3-4b-1node-4gpu-compression0.05-content0.1-zh4o
++ export WANDB_API_KEY=2639319e5c431af3ea5a25aa004b985328a8067c
++ WANDB_API_KEY=2639319e5c431af3ea5a25aa004b985328a8067c
++ export WANDB_PROJECT=Mem-alpha
++ WANDB_PROJECT=Mem-alpha
++ export WANDB_NAME=qwen3-4b-1node-4gpu-compression0.05-content0.1-zh4o
++ WANDB_NAME=qwen3-4b-1node-4gpu-compression0.05-content0.1-zh4o
++ export BASE_MODEL=/gemini/space/model_zoo/Qwen3-4B
++ BASE_MODEL=/gemini/space/model_zoo/Qwen3-4B
++ export EXPERIMENT_NAME=qwen3-4b-1node-4gpu-compression0.05-content0.1-zh4o
++ EXPERIMENT_NAME=qwen3-4b-1node-4gpu-compression0.05-content0.1-zh4o
++ export DATA_DIR=/gemini/space/lijiaxu/Mem-alpha/data/zh4o
++ DATA_DIR=/gemini/space/lijiaxu/Mem-alpha/data/zh4o
++ export ROLLOUT_DATA_DIR=/gemini/space/lijiaxu/Mem-alpha/data/zh4o/qwen3-4b-1node-4gpu-compression0.05-content0.1-zh4o
++ ROLLOUT_DATA_DIR=/gemini/space/lijiaxu/Mem-alpha/data/zh4o/qwen3-4b-1node-4gpu-compression0.05-content0.1-zh4o
++ TRAIN_DATA_DIR=/gemini/space/lijiaxu/Mem-alpha/data/zh4o/
++ TEST_DATA_DIR=/gemini/space/lijiaxu/Mem-alpha/data/zh4o/
++ adv_estimator=grpo
++ use_kl_loss=true
++ kl_loss_coef=0.001
++ kl_loss_type=low_var_kl
++ use_kl_in_reward=False
++ kl_coef=0.0
++ max_prompt_length=4096
++ max_response_length=2048
++ max_start_length=2048
++ max_obs_length=500
++ enable_thinking=false
++ max_turns=5
++ respond_url=http://127.0.0.1:5005/batch_process
++ analyze_function_url=http://127.0.0.1:5005/analyze_function
++ use_memory_mode=true
++ do_search=true
++ customized_grpo_rollout_n=8
++ train_batch_size=4
++ val_batch_size=4
++ RAY_ADDRESS=
++ WORKING_DIR=/gemini/space/lijiaxu/Mem-alpha
++ RUNTIME_ENV=/gemini/space/lijiaxu/Mem-alpha/verl/trainer/runtime_env.yaml
++ NNODES=1
++ MODEL_PATH=/gemini/space/model_zoo/Qwen3-4B
++ CKPTS_DIR=/gemini/space/lijiaxu/Mem-alpha/ckpt/qwen3-4b-1node-4gpu-compression0.05-content0.1-zh4o
++ temperature=1.0
++ top_p=1.0
++ top_k=-1
++ offload=true
++ export TORCH_NCCL_AVOID_RECORD_STREAMS=1
++ TORCH_NCCL_AVOID_RECORD_STREAMS=1
++ export VLLM_ATTENTION_BACKEND=XFORMERS
++ VLLM_ATTENTION_BACKEND=XFORMERS
++ echo 'Starting Ray head on single node'
+Starting Ray head on single node
++ ray stop
+2025-11-19 02:10:29,129	INFO scripts.py:1392 -- Did not find any active Ray processes.
++ rm -rf /tmp/ray/session_latest
++ export HYDRA_FULL_ERROR=1
++ HYDRA_FULL_ERROR=1
++ ray start --head --dashboard-host=0.0.0.0 --dashboard-port=8265
+2025-11-19 02:10:30,962	INFO usage_lib.py:472 -- Usage stats collection is enabled. To disable this, add `--disable-usage-stats` to the command that starts the cluster, or run the following command: `ray disable-usage-stats` before starting the cluster. See https://docs.ray.io/en/master/cluster/usage-stats.html for more details.
+2025-11-19 02:10:30,962	INFO scripts.py:971 -- Local node IP: 10.244.51.102
+2025-11-19 02:10:36,314	SUCC scripts.py:1007 -- --------------------
+2025-11-19 02:10:36,315	SUCC scripts.py:1008 -- Ray runtime started.
+2025-11-19 02:10:36,315	SUCC scripts.py:1009 -- --------------------
+2025-11-19 02:10:36,315	INFO scripts.py:1011 -- Next steps
+2025-11-19 02:10:36,315	INFO scripts.py:1014 -- To add another node to this Ray cluster, run
+2025-11-19 02:10:36,315	INFO scripts.py:1017 --   ray start --address='10.244.51.102:6379'
+2025-11-19 02:10:36,315	INFO scripts.py:1026 -- To connect to this Ray cluster:
+2025-11-19 02:10:36,315	INFO scripts.py:1028 -- import ray
+2025-11-19 02:10:36,315	INFO scripts.py:1029 -- ray.init()
+2025-11-19 02:10:36,315	INFO scripts.py:1041 -- To submit a Ray job using the Ray Jobs CLI:
+2025-11-19 02:10:36,315	INFO scripts.py:1042 --   RAY_ADDRESS='http://10.244.51.102:8265' ray job submit --working-dir . -- python my_script.py
+2025-11-19 02:10:36,315	INFO scripts.py:1051 -- See https://docs.ray.io/en/latest/cluster/running-applications/job-submission/index.html 
+2025-11-19 02:10:36,315	INFO scripts.py:1055 -- for more information on submitting Ray jobs to the Ray cluster.
+2025-11-19 02:10:36,315	INFO scripts.py:1060 -- To terminate the Ray runtime, run
+2025-11-19 02:10:36,315	INFO scripts.py:1061 --   ray stop
+2025-11-19 02:10:36,315	INFO scripts.py:1064 -- To view the status of the cluster, use
+2025-11-19 02:10:36,315	INFO scripts.py:1065 --   ray status
+2025-11-19 02:10:36,315	INFO scripts.py:1069 -- To monitor and debug Ray, view the dashboard at 
+2025-11-19 02:10:36,315	INFO scripts.py:1070 --   10.244.51.102:8265
+2025-11-19 02:10:36,315	INFO scripts.py:1077 -- If connection to the dashboard fails, check your firewall settings and network configuration.
+[NOTICE] The application is pending for GPU resource in asynchronous queue. The longest waiting time in queue is 1800 seconds.
++ sleep 10
++ ray job submit --no-wait --runtime-env=/gemini/space/lijiaxu/Mem-alpha/verl/trainer/runtime_env.yaml --working-dir /gemini/space/lijiaxu/Mem-alpha -- python3 -m verl.trainer.main_ppo data.train_files=/gemini/space/lijiaxu/Mem-alpha/data/zh4o//train.parquet data.val_files=/gemini/space/lijiaxu/Mem-alpha/data/zh4o//test.parquet data.train_data_num=null data.val_data_num=null data.train_batch_size=4 data.val_batch_size=4 data.max_prompt_length=4096 data.max_response_length=2048 data.max_start_length=2048 data.max_obs_length=500 data.shuffle_train_dataloader=True algorithm.adv_estimator=grpo actor_rollout_ref.model.path=/gemini/space/model_zoo/Qwen3-4B actor_rollout_ref.model.enable_gradient_checkpointing=true actor_rollout_ref.model.use_remove_padding=True actor_rollout_ref.actor.optim.lr=1e-6 actor_rollout_ref.actor.optim.lr_warmup_steps_ratio=0.05 actor_rollout_ref.actor.use_kl_loss=true actor_rollout_ref.actor.kl_loss_coef=0.001 actor_rollout_ref.actor.kl_loss_type=low_var_kl actor_rollout_ref.actor.ppo_mini_batch_size=4 actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=1 actor_rollout_ref.actor.fsdp_config.param_offload=true actor_rollout_ref.actor.fsdp_config.optimizer_offload=true actor_rollout_ref.rollout.log_prob_micro_batch_size_per_gpu=1 actor_rollout_ref.rollout.tensor_model_parallel_size=1 actor_rollout_ref.rollout.name=vllm actor_rollout_ref.rollout.gpu_memory_utilization=0.8 actor_rollout_ref.rollout.temperature=1.0 actor_rollout_ref.rollout.top_p=1.0 actor_rollout_ref.rollout.top_k=-1 actor_rollout_ref.ref.log_prob_micro_batch_size_per_gpu=1 actor_rollout_ref.ref.fsdp_config.param_offload=true 'trainer.logger=["console","wandb"]' trainer.rollout_data_dir=/gemini/space/lijiaxu/Mem-alpha/data/zh4o/qwen3-4b-1node-4gpu-compression0.05-content0.1-zh4o trainer.val_only=false trainer.val_before_train=false trainer.validation_data_dir=/gemini/space/lijiaxu/Mem-alpha/data/zh4o/qwen3-4b-1node-4gpu-compression0.05-content0.1-zh4o/validation trainer.default_hdfs_dir=null trainer.n_gpus_per_node=2 trainer.nnodes=1 trainer.save_freq=1 trainer.test_freq=50 trainer.project_name=Mem-alpha trainer.experiment_name=qwen3-4b-1node-4gpu-compression0.05-content0.1-zh4o trainer.total_epochs=5 trainer.default_local_dir=/gemini/space/lijiaxu/Mem-alpha/ckpt/qwen3-4b-1node-4gpu-compression0.05-content0.1-zh4o trainer.resume_mode=auto reward_model.compression_ratio_weight=0.05 reward_model.function_content_reward_weight=0.1 enable_thinking=false max_turns=5 respond_url=http://127.0.0.1:5005/batch_process analyze_function_url=http://127.0.0.1:5005/analyze_function sub_sample_question_ratio=0.2 use_memory_mode=true do_search=true customized_grpo_rollout_n=8
+2025-11-19 02:10:48,448	INFO dashboard_sdk.py:338 -- Uploading package gcs://_ray_pkg_a9159e369a4fb5dd.zip.
+2025-11-19 02:10:48,450	INFO packaging.py:576 -- Creating a file package for local module '/gemini/space/lijiaxu/Mem-alpha'.
+2025-11-19 02:10:48,146	INFO cli.py:41 -- Job submission server address: http://10.244.51.102:8265
+2025-11-19 02:10:48,148	WARN dashboard_sdk.py:66 -- Overriding runtime_env working_dir with --working-dir option
+2025-11-19 02:10:53,576	SUCC cli.py:65 -- -------------------------------------------------------
+2025-11-19 02:10:53,576	SUCC cli.py:66 -- Job 'raysubmit_bZ2NnCPZGEMBSFSA' submitted successfully
+2025-11-19 02:10:53,576	SUCC cli.py:67 -- -------------------------------------------------------
+2025-11-19 02:10:53,576	INFO cli.py:291 -- Next steps
+2025-11-19 02:10:53,576	INFO cli.py:292 -- Query the logs of the job:
+2025-11-19 02:10:53,576	INFO cli.py:294 -- ray job logs raysubmit_bZ2NnCPZGEMBSFSA
+2025-11-19 02:10:53,576	INFO cli.py:296 -- Query the status of the job:
+2025-11-19 02:10:53,576	INFO cli.py:298 -- ray job status raysubmit_bZ2NnCPZGEMBSFSA
+2025-11-19 02:10:53,576	INFO cli.py:300 -- Request the job to be stopped:
+2025-11-19 02:10:53,576	INFO cli.py:302 -- ray job stop raysubmit_bZ2NnCPZGEMBSFSA
++ true
+++ date
++ echo 'Wed Nov 19 02:10:53 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:10:53 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:11:53 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:11:53 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:12:53 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:12:53 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:13:53 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:13:53 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:14:53 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:14:53 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:15:53 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:15:53 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:16:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:16:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:17:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:17:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:18:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:18:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:19:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:19:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:20:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:20:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:21:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:21:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:22:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:22:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:23:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:23:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:24:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:24:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:25:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:25:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:26:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:26:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:27:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:27:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:28:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:28:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:29:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:29:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:30:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:30:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:31:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:31:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:32:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:32:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:33:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:33:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:34:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:34:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:35:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:35:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:36:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:36:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:37:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:37:54 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:38:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:38:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:39:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:39:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:40:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:40:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:41:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:41:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:42:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:42:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:43:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:43:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:44:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:44:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:45:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:45:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:46:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:46:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:47:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:47:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:48:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:48:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:49:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:49:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:50:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:50:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:51:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:51:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:52:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:52:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:53:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:53:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:54:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:54:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:55:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:55:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:56:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:56:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:57:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:57:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:58:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:58:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 02:59:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 02:59:55 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:00:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:00:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:01:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:01:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:02:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:02:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:03:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:03:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:04:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:04:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:05:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:05:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:06:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:06:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:07:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:07:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:08:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:08:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:09:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:09:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:10:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:10:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:11:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:11:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:12:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:12:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:13:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:13:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:14:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:14:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:15:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:15:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:16:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:16:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:17:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:17:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:18:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:18:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:19:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:19:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:20:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:20:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:21:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:21:56 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:22:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:22:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:23:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:23:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:24:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:24:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:25:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:25:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:26:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:26:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:27:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:27:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:28:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:28:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:29:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:29:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:30:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:30:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:31:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:31:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:32:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:32:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:33:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:33:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:34:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:34:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:35:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:35:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:36:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:36:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:37:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:37:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:38:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:38:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:39:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:39:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:40:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:40:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:41:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:41:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:42:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:42:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:43:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:43:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:44:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:44:57 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:45:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:45:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:46:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:46:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:47:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:47:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:48:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:48:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:49:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:49:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:50:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:50:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:51:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:51:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:52:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:52:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:53:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:53:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:54:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:54:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:55:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:55:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:56:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:56:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:57:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:57:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:58:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:58:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 03:59:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 03:59:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:00:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:00:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:01:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:01:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:02:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:02:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:03:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:03:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:04:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:04:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:05:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:05:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:06:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:06:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:07:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:07:58 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:08:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:08:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:09:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:09:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:10:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:10:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:11:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:11:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:12:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:12:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:13:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:13:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:14:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:14:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:15:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:15:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:16:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:16:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:17:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:17:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:18:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:18:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:19:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:19:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:20:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:20:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:21:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:21:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:22:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:22:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:23:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:23:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:24:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:24:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:25:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:25:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:26:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:26:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:27:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:27:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:28:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:28:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:29:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:29:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:30:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:30:59 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:32:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:32:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:33:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:33:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:34:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:34:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:35:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:35:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:36:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:36:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:37:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:37:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:38:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:38:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:39:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:39:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:40:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:40:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:41:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:41:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:42:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:42:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:43:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:43:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:44:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:44:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:45:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:45:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:46:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:46:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:47:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:47:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:48:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:48:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:49:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:49:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:50:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:50:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:51:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:51:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:52:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:52:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:53:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:53:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:54:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:54:00 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:55:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:55:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:56:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:56:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:57:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:57:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:58:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:58:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 04:59:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 04:59:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:00:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:00:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:01:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:01:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:02:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:02:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:03:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:03:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:04:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:04:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:05:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:05:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:06:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:06:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:07:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:07:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:08:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:08:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:09:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:09:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:10:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:10:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:11:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:11:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:12:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:12:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:13:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:13:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:14:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:14:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:15:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:15:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:16:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:16:01 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:17:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:17:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:18:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:18:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:19:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:19:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:20:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:20:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:21:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:21:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:22:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:22:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:23:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:23:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:24:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:24:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:25:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:25:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:26:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:26:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:27:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:27:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:28:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:28:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:29:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:29:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:30:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:30:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:31:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:31:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:32:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:32:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:33:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:33:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:34:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:34:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:35:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:35:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:36:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:36:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:37:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:37:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:38:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:38:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:39:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:39:02 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:40:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:40:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:41:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:41:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:42:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:42:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:43:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:43:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:44:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:44:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:45:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:45:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:46:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:46:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:47:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:47:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:48:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:48:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:49:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:49:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:50:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:50:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:51:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:51:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:52:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:52:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:53:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:53:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:54:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:54:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:55:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:55:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:56:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:56:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:57:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:57:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:58:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:58:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 05:59:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 05:59:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:00:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:00:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:01:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:01:03 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:02:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:02:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:03:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:03:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:04:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:04:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:05:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:05:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:06:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:06:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:07:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:07:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:08:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:08:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:09:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:09:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:10:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:10:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:11:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:11:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:12:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:12:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:13:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:13:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:14:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:14:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:15:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:15:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:16:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:16:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:17:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:17:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:18:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:18:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:19:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:19:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:20:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:20:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:21:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:21:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:22:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:22:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:23:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:23:04 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:24:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:24:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:25:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:25:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:26:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:26:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:27:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:27:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:28:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:28:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:29:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:29:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:30:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:30:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:31:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:31:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:32:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:32:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:33:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:33:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:34:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:34:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:35:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:35:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:36:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:36:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:37:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:37:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:38:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:38:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:39:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:39:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:40:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:40:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:41:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:41:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:42:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:42:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:43:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:43:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:44:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:44:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:45:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:45:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:46:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:46:05 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:47:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:47:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:48:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:48:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:49:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:49:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:50:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:50:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:51:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:51:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:52:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:52:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:53:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:53:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:54:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:54:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:55:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:55:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:56:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:56:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:57:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:57:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:58:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:58:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 06:59:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 06:59:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:00:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:00:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:01:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:01:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:02:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:02:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:03:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:03:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:04:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:04:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:05:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:05:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:06:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:06:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:07:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:07:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:08:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:08:06 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:09:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:09:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:10:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:10:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:11:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:11:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:12:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:12:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:13:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:13:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:14:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:14:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:15:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:15:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:16:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:16:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:17:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:17:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:18:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:18:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:19:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:19:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:20:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:20:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:21:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:21:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:22:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:22:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:23:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:23:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:24:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:24:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:25:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:25:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:26:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:26:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:27:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:27:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:28:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:28:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:29:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:29:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:30:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:30:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:31:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:31:07 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:32:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:32:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:33:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:33:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:34:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:34:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:35:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:35:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:36:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:36:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:37:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:37:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:38:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:38:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:39:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:39:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:40:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:40:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:41:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:41:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:42:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:42:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:43:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:43:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:44:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:44:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:45:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:45:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:46:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:46:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:47:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:47:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:48:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:48:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:49:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:49:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:50:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:50:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:51:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:51:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:52:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:52:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:53:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:53:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:54:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:54:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:55:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:55:08 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:56:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:56:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:57:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:57:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:58:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:58:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 07:59:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 07:59:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:00:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:00:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:01:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:01:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:02:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:02:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:03:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:03:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:04:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:04:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:05:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:05:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:06:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:06:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:07:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:07:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:08:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:08:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:09:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:09:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:10:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:10:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:11:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:11:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:12:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:12:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:13:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:13:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:14:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:14:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:15:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:15:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:16:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:16:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:17:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:17:09 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:18:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:18:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:19:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:19:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:20:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:20:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:21:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:21:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:22:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:22:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:23:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:23:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:24:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:24:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:25:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:25:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:26:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:26:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:27:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:27:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:28:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:28:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:29:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:29:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:30:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:30:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:31:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:31:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:32:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:32:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:33:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:33:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:34:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:34:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:35:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:35:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:36:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:36:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:37:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:37:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:38:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:38:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:39:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:39:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:40:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:40:10 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:41:11 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:41:11 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:42:11 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:42:11 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:43:11 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:43:11 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:44:11 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:44:11 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:45:11 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:45:11 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:46:11 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:46:11 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:47:11 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:47:11 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:48:11 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:48:11 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:49:11 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:49:11 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:50:11 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:50:11 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:51:11 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:51:11 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:52:11 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:52:11 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:53:11 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:53:11 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:54:11 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:54:11 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:55:11 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:55:11 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
++ true
+++ date
++ echo 'Wed Nov 19 08:56:11 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)'
+Wed Nov 19 08:56:11 Asia 2025: Single-node Ray head running (4 GPUs: 3,4)
++ sleep 60
