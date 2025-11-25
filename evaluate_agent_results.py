@@ -26,7 +26,7 @@ class AgentResultsEvaluator:
         # Initialize ROUGE scorer for booksum evaluation
         self.rouge_scorer = rouge_scorer.RougeScorer(['rouge1', 'rouge2', 'rougeL'], use_stemmer=True)
         self.client = OpenAI(
-            base_url="http://localhost:4000/v1",
+            base_url="http://localhost:8081/v1",
             api_key="EMPTY"
         )
 

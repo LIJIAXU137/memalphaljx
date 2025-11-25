@@ -180,7 +180,7 @@ class NaiveRewardManager:
         self.generative_reward = generative_reward
         self.threshold = threshold
 
-        os.environ["QWEN_URL"] = "http://localhost:4000/v1"
+        os.environ["QWEN_URL"] = "http://localhost:8081/v1"
 
         self.client = OpenAI(
             base_url=os.getenv("QWEN_URL"),

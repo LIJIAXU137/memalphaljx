@@ -6,5 +6,5 @@ thinking_budget: 1024
 max_new_tokens: 2048
 
 infer_with_full_memory: true
-external_model_url: http://127.0.0.1:5005/batch_process
+external_model_url: http://127.0.0.1:5006/batch_process
 api_key: EMPTY
