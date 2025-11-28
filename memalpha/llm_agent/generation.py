@@ -5,6 +5,7 @@ import time
 import torch
 import traceback
 import logging
+import uuid
 from typing import List, Dict, Any, Tuple
 from dataclasses import dataclass
 from .tensor_helper import TensorHelper, TensorConfig
@@ -14,6 +15,143 @@ from memory import Memory
 from memalpha.utils import count_tokens
 
 logger = logging.getLogger(__name__)
+
+# Qwen function call special tokens
+FN_NAME = '✿FUNCTION✿'
+FN_ARGS = '✿ARGS✿'
+FN_RESULT = '✿RESULT✿'
+
+
+def parse_json_response(response_str: str) -> Tuple[str, List[str]]:
+    """
+    Parse a JSON-formatted response to extract content and ref_memory_ids.
+    
+    Expected format:
+    {"content": "answer text", "ref_memory_ids": ["id1", "id2"]}
+    
+    Args:
+        response_str: The response string (may or may not be valid JSON)
+        
+    Returns:
+        Tuple of (content, ref_memory_ids)
+        - content: The answer text
+        - ref_memory_ids: List of referenced memory IDs (empty list if not found)
+    """
+    import json
+    from json_repair import repair_json
+    
+    ref_memory_ids = []
+    content = response_str
+    
+    # Try to parse as JSON
+    try:
+        # First try direct JSON parsing
+        parsed = json.loads(response_str)
+        if isinstance(parsed, dict):
+            content = parsed.get('content', response_str)
+            ref_memory_ids = parsed.get('ref_memory_ids', [])
+            # Ensure ref_memory_ids is a list
+            if not isinstance(ref_memory_ids, list):
+                ref_memory_ids = [ref_memory_ids] if ref_memory_ids else []
+            return content, ref_memory_ids
+    except json.JSONDecodeError:
+        pass
+    
+    # Try to repair and parse JSON
+    try:
+        repaired = repair_json(response_str)
+        parsed = json.loads(repaired)
+        if isinstance(parsed, dict):
+            content = parsed.get('content', response_str)
+            ref_memory_ids = parsed.get('ref_memory_ids', [])
+            if not isinstance(ref_memory_ids, list):
+                ref_memory_ids = [ref_memory_ids] if ref_memory_ids else []
+            return content, ref_memory_ids
+    except:
+        pass
+    
+    # Try to extract JSON from the response (might be wrapped in other text)
+    json_pattern = r'\{[^{}]*"content"[^{}]*"ref_memory_ids"[^{}]*\}'
+    match = re.search(json_pattern, response_str, re.DOTALL)
+    if match:
+        try:
+            parsed = json.loads(match.group())
+            content = parsed.get('content', response_str)
+            ref_memory_ids = parsed.get('ref_memory_ids', [])
+            if not isinstance(ref_memory_ids, list):
+                ref_memory_ids = [ref_memory_ids] if ref_memory_ids else []
+            return content, ref_memory_ids
+        except:
+            pass
+    
+    # If all parsing fails, return original response with empty ref_memory_ids
+    return content, ref_memory_ids
+
+
+def compute_function_call_token_spans(response_str: str, tokenizer, chunk_idx: int, batch_idx: int) -> dict:
+    """
+    计算响应中每个 function_call 的 token 位置。
+    
+    核心原理：
+    1. 正则匹配找到 function_call 的字符位置 (char_start, char_end)
+    2. 用 tokenizer 的 offset_mapping 将字符位置转换为 token 位置
+    
+    Args:
+        response_str: 模型生成的响应字符串
+        tokenizer: tokenizer 实例
+        chunk_idx: 当前 chunk 的索引
+        batch_idx: 当前 batch 中的索引
+    
+    Returns:
+        action_token_map: {call_id: {'chunk_idx': int, 'batch_idx': int, 'start_token': int, 'end_token': int}}
+    """
+    action_token_map = {}
+    
+    # Step 1: 正则匹配 function_call 文本块
+    # 模式：✿FUNCTION✿: name\n✿ARGS✿: {...}
+    pattern = (
+        f'({re.escape(FN_NAME)}:\\s*[^\\n]+\\s*'
+        f'{re.escape(FN_ARGS)}:\\s*[^✿]+?)'
+        f'(?={re.escape(FN_RESULT)}|{re.escape(FN_NAME)}|$)'
+    )
+    
+    # Step 2: 获取 offset_mapping（每个 token 对应的字符范围）
+    try:
+        encoding = tokenizer(
+            response_str, 
+            add_special_tokens=False, 
+            return_offsets_mapping=True
+        )
+        offset_mapping = encoding.get('offset_mapping', [])
+    except Exception as e:
+        logger.warning(f"Failed to get offset_mapping: {e}")
+        return action_token_map
+    
+    if not offset_mapping:
+        return action_token_map
+    
+    # Step 3: 遍历匹配，转换位置
+    for match in re.finditer(pattern, response_str, re.DOTALL):
+        call_id = str(uuid.uuid4())[:8]
+        char_start, char_end = match.start(), match.end()
+        
+        # 字符位置 -> Token 位置
+        token_start, token_end = None, None
+        for tok_idx, (tok_char_start, tok_char_end) in enumerate(offset_mapping):
+            if token_start is None and tok_char_end > char_start:
+                token_start = tok_idx
+            if tok_char_start < char_end:
+                token_end = tok_idx + 1
+        
+        if token_start is not None and token_end is not None:
+            action_token_map[call_id] = {
+                'chunk_idx': chunk_idx,
+                'batch_idx': batch_idx,
+                'start_token': token_start,
+                'end_token': token_end
+            }
+    
+    return action_token_map
 
 
 @dataclass
@@ -348,11 +486,23 @@ class MemoryGenerationManager:
             else:
                 return pred
 
-        results = [
-            [clean_pred(pred) for pred in result]
-            for result in results
-        ]
-        return questions_list, results
+        # Process results and extract ref_memory_ids
+        processed_results = []
+        all_ref_memory_ids = []  # List of lists: [[ids for q1, ids for q2, ...], ...]
+        
+        for result in results:
+            processed_batch = []
+            batch_ref_ids = []
+            for pred in result:
+                cleaned_pred = clean_pred(pred)
+                # Try to parse JSON and extract ref_memory_ids
+                content, ref_ids = parse_json_response(cleaned_pred)
+                processed_batch.append(content)
+                batch_ref_ids.append(ref_ids)
+            processed_results.append(processed_batch)
+            all_ref_memory_ids.append(batch_ref_ids)
+        
+        return questions_list, processed_results, all_ref_memory_ids
 
     def _analyze_function_call_content(self, function_calls: List[Dict]) -> List[float]:
 
@@ -407,6 +557,10 @@ class MemoryGenerationManager:
         chunk_response_masks_list = []
         chunk_function_call_rewards_list = []  # Track function call rewards for each chunk
         chunk_function_calls_list = []
+        
+        # Global aggregators for action token map and memory lineage (for fine-grained reward)
+        global_action_token_map = {}   # call_id -> {chunk_idx, batch_idx, start_token, end_token}
+        global_memory_lineage = {}     # memory_id -> [call_id_1, call_id_2, ...]
 
         total_chunk_length = [0] * batch_size
 
@@ -441,7 +595,7 @@ class MemoryGenerationManager:
 
             # Process current chunks following agent.py chat() logic for memory operations
             active_chunk_input_ids, active_chunk_responses_ids, active_chunk_response_mask, chunk_meta_info = self._process_chunk_with_memory_operations(
-                rollings, current_chunks, [batch_memories[i] for i in remaining_indices]
+                rollings, current_chunks, [batch_memories[i] for i in remaining_indices], chunk_idx=chunk_idx
             )
             last_chunk_meta_info = chunk_meta_info  # Keep track of last chunk's meta_info
 
@@ -467,6 +621,17 @@ class MemoryGenerationManager:
             chunk_response_masks_list.append(chunk_response_masks)
             chunk_function_call_rewards_list.append(chunk_function_call_rewards)
             chunk_function_calls_list.append(chunk_function_calls)
+            
+            # Aggregate action_token_map and memory_lineage from this chunk
+            if 'action_token_map' in chunk_meta_info:
+                global_action_token_map.update(chunk_meta_info['action_token_map'])
+                print(f"[DEBUG FineGrained] chunk {chunk_idx}: action_token_map entries added: {len(chunk_meta_info['action_token_map'])}")
+            if 'memory_lineage' in chunk_meta_info:
+                for mem_id, call_ids in chunk_meta_info['memory_lineage'].items():
+                    if mem_id not in global_memory_lineage:
+                        global_memory_lineage[mem_id] = []
+                    global_memory_lineage[mem_id].extend(call_ids)
+                print(f"[DEBUG FineGrained] chunk {chunk_idx}: memory_lineage entries added: {len(chunk_meta_info['memory_lineage'])}")
 
         total_memory_length = [memory.total_length() for memory in batch_memories]
 
@@ -477,7 +642,7 @@ class MemoryGenerationManager:
                 qa_list = [{'question': self.prompts_wrt_datasource[data_sources[idx]]['query_prompt'] + "\n\n" + qa['question'], 'answer': qa['answer']} for qa in qa_list]
             questions_and_answers_with_query_prompt.append(qa_list)
 
-        questions_list, predicted_answers_list = self._process_question_with_memory_using_server(
+        questions_list, predicted_answers_list, ref_memory_ids_list = self._process_question_with_memory_using_server(
             batch_memories, questions_and_answers_with_query_prompt
         )
 
@@ -613,6 +778,28 @@ class MemoryGenerationManager:
             every_chunk_length.append(response_length)
 
         final_output = DataProto.from_dict(final_output)
+        # DEBUG: 打印细粒度奖励数据收集结果
+        print(f"[DEBUG FineGrained] run_memory_loop final output:")
+        print(f"  - global_action_token_map entries: {len(global_action_token_map)}")
+        print(f"  - global_memory_lineage entries: {len(global_memory_lineage)}")
+        print(f"  - ref_memory_ids_list length: {len(ref_memory_ids_list)}")
+        if global_memory_lineage:
+            print(f"    memory_lineage keys: {list(global_memory_lineage.keys())[:5]}")
+        if global_action_token_map:
+            print(f"    action_token_map keys: {list(global_action_token_map.keys())[:5]}")
+        if ref_memory_ids_list:
+            non_empty = sum(1 for refs in ref_memory_ids_list if refs and any(r for r in refs if r))
+            print(f"    non-empty ref_memory_ids samples: {non_empty}")
+            for i, refs in enumerate(ref_memory_ids_list[:3]):
+                print(f"      sample {i}: {refs}")
+        
+        # First update with last_chunk_meta_info, then override with global aggregated data
+        # to prevent last_chunk_meta_info from overwriting our global action_token_map and memory_lineage
+        print(f"[DEBUG generation.py] Before update - last_chunk_meta_info action_token_map: {len(last_chunk_meta_info.get('action_token_map', {}))}")
+        final_output.meta_info.update(last_chunk_meta_info)
+        print(f"[DEBUG generation.py] After last_chunk update - meta_info action_token_map: {len(final_output.meta_info.get('action_token_map', {}))}")
+        
+        # Now update with our global aggregated data (this will override any conflicting keys from last_chunk_meta_info)
         final_output.meta_info.update({
             'questions_list': questions_list,
             'predicted_answers_list': predicted_answers_list,
@@ -621,19 +808,37 @@ class MemoryGenerationManager:
             'total_chunk_length': total_chunk_length,
             'total_memory_length': total_memory_length,
             'every_chunk_length': every_chunk_length,
-            'batch_memories': [{'core': memory.core if memory.core is not None else "", 'episodic': memory.episodic, 'semantic': memory.semantic} for memory in batch_memories],
+            'batch_memories': [{'core': memory.core if memory.core is not None else "", 'episodic': memory.episodic, 'semantic': memory.semantic, 'memory_lineage': memory.memory_lineage} for memory in batch_memories],
             'all_function_call_rewards': all_function_call_rewards,
-            "all_function_calls": all_function_calls
+            "all_function_calls": all_function_calls,
+            # Fine-grained reward: action token map and memory lineage (GLOBAL aggregated, not per-chunk!)
+            'action_token_map': global_action_token_map,
+            'memory_lineage': global_memory_lineage,
+            # Reference memory IDs from structured JSON responses
+            'ref_memory_ids_list': ref_memory_ids_list
         })
+        # DEBUG: 验证更新后的数据
+        print(f"[DEBUG generation.py] After final_output.meta_info.update:")
+        print(f"  - action_token_map in meta_info: {len(final_output.meta_info.get('action_token_map', {}))}")
+        print(f"  - memory_lineage in meta_info: {len(final_output.meta_info.get('memory_lineage', {}))}")
         if self.config.analyze_function_url is not None:
             final_output.meta_info['all_function_call_content_rewards'] = all_function_call_content_rewards
-        final_output.meta_info.update(last_chunk_meta_info)
         return final_output
 
-    def _process_chunk_with_memory_operations(self, rollings: DataProto, current_chunks: List[str], batch_memories: List[Memory]) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, Dict]:
+    def _process_chunk_with_memory_operations(self, rollings: DataProto, current_chunks: List[str], batch_memories: List[Memory], chunk_idx: int = 0) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, Dict]:
         """
         Process chunks following agent.py chat() logic with status='memorie'.
         This implements the same loop structure as agent.chat() for memory operations.
+        
+        Args:
+            rollings: DataProto with rolling state
+            current_chunks: List of chunk strings to process
+            batch_memories: List of Memory instances for each batch item
+            chunk_idx: Index of the current chunk being processed
+            
+        Returns:
+            Tuple of (chunk_input_ids, responses_ids, response_mask, meta_info)
+            meta_info includes action_token_map and memory_lineage for lineage tracking
         """
         from agent import MemoryAgent
 
@@ -726,6 +931,10 @@ class MemoryGenerationManager:
         # Track function call success rates for reward calculation
         function_call_rewards = []
         all_function_calls = []
+        
+        # Track action token maps and memory lineage for fine-grained reward
+        action_token_map_batch = {}  # call_id -> {chunk_idx, batch_idx, start_token, end_token}
+        memory_lineage_batch = {}    # memory_id -> [call_id_1, call_id_2, ...]
 
         for i, prediction in enumerate(responses_str):
 
@@ -735,15 +944,30 @@ class MemoryGenerationManager:
 
             function_calls_messages = [msg for msg in assistant_messages if msg.get("function_call")]
             if function_calls_messages:
+                # Compute token spans for all function calls in this response
+                action_token_map_i = compute_function_call_token_spans(
+                    prediction, self.tokenizer, chunk_idx, batch_idx=i
+                )
+                call_ids = list(action_token_map_i.keys())
+                
                 # Track function call success for this batch item
                 total_calls = len(function_calls_messages)
 
                 successful_calls = 0
                 current_function_calls = []
 
-                for assistant_msg in function_calls_messages:
+                for idx, assistant_msg in enumerate(function_calls_messages):
+                    # Get call_id for this function call (match by order)
+                    call_id = call_ids[idx] if idx < len(call_ids) else str(uuid.uuid4())[:8]
 
-                    name, arguments, tool_result = memory_agent_template._run_tool_from_function_call(assistant_msg["function_call"], batch_memories[i], return_arguments=True)
+                    # Execute with call_id for lineage tracking
+                    name, arguments, tool_result, memory_id = memory_agent_template._run_tool_from_function_call(
+                        assistant_msg["function_call"], 
+                        batch_memories[i], 
+                        return_arguments=True,
+                        call_id=call_id,
+                        return_memory_id=True
+                    )
 
                     # Check if the function call was successful based on the result string
                     if "executed successfully" in tool_result and not "'status': 'skipped'" in tool_result:
@@ -753,8 +977,20 @@ class MemoryGenerationManager:
                         "name": name,
                         "arguments": arguments,
                         "result": tool_result,
-                        'success': "executed successfully" in tool_result
+                        'success': "executed successfully" in tool_result,
+                        'call_id': call_id,
+                        'memory_id': memory_id
                     })
+                    
+                    # Update memory lineage: memory_id -> [call_ids]
+                    if memory_id is not None:
+                        if memory_id not in memory_lineage_batch:
+                            memory_lineage_batch[memory_id] = []
+                        memory_lineage_batch[memory_id].append(call_id)
+                    
+                    # Add to batch-level action_token_map
+                    if call_id in action_token_map_i:
+                        action_token_map_batch[call_id] = action_token_map_i[call_id]
 
                 # Calculate reward as success rate
                 if total_calls > 0:
@@ -775,6 +1011,8 @@ class MemoryGenerationManager:
         updated_meta_info = gen_output.meta_info.copy()
         updated_meta_info['function_call_rewards'] = function_call_rewards
         updated_meta_info['all_function_calls'] = all_function_calls
+        updated_meta_info['action_token_map'] = action_token_map_batch
+        updated_meta_info['memory_lineage'] = memory_lineage_batch
 
         return chunk_input_ids, responses_ids, response_mask, updated_meta_info
 

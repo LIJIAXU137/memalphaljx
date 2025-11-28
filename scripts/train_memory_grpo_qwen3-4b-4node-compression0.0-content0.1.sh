@@ -1,5 +1,5 @@
-nohup python memory_server.py --port 5006 --server_url http://localhost:8081/v1 \
-  > server_outputs.log 2>&1 &
+nohup python memory_server.py --port 5006 --server_url http://localhost:8089/v1 \
+  > server_outputs.log 2>&1 &               
 
 #!/usr/bin/env bash
 set -xeuo pipefail

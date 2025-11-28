@@ -104,6 +104,7 @@ class AdvantageEstimator(str, Enum):
 
     GAE = "gae"
     GRPO = "grpo"
+    GRPO_HYBRID = "grpo_hybrid"  # Hybrid GRPO with token-level citation bonus
     REINFORCE_PLUS_PLUS = "reinforce_plus_plus"
     REINFORCE_PLUS_PLUS_BASELINE = "reinforce_plus_plus_baseline"
     REMAX = "remax"
@@ -252,6 +253,96 @@ def compute_grpo_outcome_advantage(
         scores = scores.unsqueeze(-1) * response_mask
 
     return scores, scores
+
+
+@register_adv_est(AdvantageEstimator.GRPO_HYBRID)  # or simply: @register_adv_est("grpo_hybrid")
+def compute_hybrid_grpo_advantage(
+    token_level_rewards: torch.Tensor,
+    token_specific_bonus: torch.Tensor,
+    response_mask: torch.Tensor,
+    index: np.ndarray,
+    epsilon: float = 1e-6,
+    norm_adv_by_std_in_grpo: bool = True,
+    citation_bonus_weight: float = 1.0,
+    **kwargs,
+):
+    """
+    Compute hybrid advantage for GRPO with token-level citation bonus.
+    
+    This combines the global GRPO advantage with a local token-level bonus
+    for tokens that generated memories referenced in correct answers.
+    
+    Formula:
+        A_final[i] = (R_global - μ_group) / σ_group + w * I_cited[i]
+    
+    Args:
+        token_level_rewards: (torch.Tensor)
+            shape is (bs, response_length) - contains global reward at EOS position
+        token_specific_bonus: (torch.Tensor)
+            shape is (bs, response_length) - citation bonus at function call token positions
+        response_mask: (torch.Tensor)
+            shape is (bs, response_length)
+        index: (np.ndarray)
+            group indices (uid) for GRPO normalization
+        epsilon: (float)
+            numerical stability constant
+        norm_adv_by_std_in_grpo: (bool)
+            whether to normalize by std (True for GRPO, False for Dr.GRPO)
+        citation_bonus_weight: (float)
+            weight multiplier for the citation bonus
+            
+    Returns:
+        advantages: (torch.Tensor) shape (bs, response_length)
+        returns: (torch.Tensor) shape (bs, response_length)
+    """
+    # Step 1: Compute global scores (sum of rewards per sequence)
+    scores = token_level_rewards.sum(dim=-1)
+    
+    # Step 2: Compute group statistics for GRPO normalization
+    id2score = defaultdict(list)
+    id2mean = {}
+    id2std = {}
+    
+    with torch.no_grad():
+        bsz = scores.shape[0]
+        
+        # Collect scores by group
+        for i in range(bsz):
+            id2score[index[i]].append(scores[i])
+        
+        # Compute mean and std per group
+        for idx in id2score:
+            if len(id2score[idx]) == 1:
+                id2mean[idx] = torch.tensor(0.0)
+                id2std[idx] = torch.tensor(1.0)
+            elif len(id2score[idx]) > 1:
+                id2mean[idx] = torch.mean(torch.tensor(id2score[idx]))
+                id2std[idx] = torch.std(torch.tensor([id2score[idx]]))
+            else:
+                raise ValueError(f"no score in prompt index: {idx}")
+        
+        # Step 3: Compute normalized global advantage
+        global_advantages = torch.zeros_like(scores)
+        for i in range(bsz):
+            if norm_adv_by_std_in_grpo:
+                global_advantages[i] = (scores[i] - id2mean[index[i]]) / (id2std[index[i]] + epsilon)
+            else:
+                global_advantages[i] = scores[i] - id2mean[index[i]]
+        
+        # Step 4: Broadcast global advantage to all tokens
+        # shape: (bs, response_length)
+        global_advantages = global_advantages.unsqueeze(-1) * response_mask
+        
+        # Step 5: Add token-level citation bonus
+        # Ensure token_specific_bonus has correct shape
+        if token_specific_bonus is not None and token_specific_bonus.numel() > 0:
+            # Apply mask and weight to citation bonus
+            citation_bonus = token_specific_bonus * response_mask * citation_bonus_weight
+            final_advantages = global_advantages + citation_bonus
+        else:
+            final_advantages = global_advantages
+    
+    return final_advantages, final_advantages
 
 
 @register_adv_est(AdvantageEstimator.GRPO_PASSK)  # or simply: @register_adv_est("grpo_passk")

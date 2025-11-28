@@ -90,15 +90,32 @@ class NewMemoryInsert(ToolFunction):
     ]
     
     @classmethod
-    def execute(cls, memory: Memory, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(cls, memory: Memory, arguments: Dict[str, Any], call_id: str = None) -> Dict[str, Any]:
+        """Execute memory insert with optional call_id for lineage tracking.
+        
+        Args:
+            memory: Memory instance
+            arguments: Dict with 'memory_type' and 'content'
+            call_id: Optional call_id for memory lineage tracking
+            
+        Returns:
+            Dict with status, new_memory, and memory_id (if successful)
+        """
         assert arguments['memory_type'] in ['semantic_memory', 'episodic_memory']
         
         # Handle and debug non-string content
         content = arguments["content"]
-        new_memory = memory.new_memory_insert(arguments["memory_type"].replace("_memory", ""), content)
+        new_memory = memory.new_memory_insert(
+            arguments["memory_type"].replace("_memory", ""), 
+            content,
+            call_id=call_id
+        )
         if new_memory is None:
-            return {"status": "skipped", "message": "Memory content already exists in the memory pool, insertion skipped."}
-        return {"status": "ok", "new_memory": new_memory}
+            return {"status": "skipped", "message": "Memory content already exists in the memory pool, insertion skipped.", "memory_id": None}
+        
+        # Extract memory_id from the returned dict
+        memory_id = list(new_memory.keys())[0] if new_memory else None
+        return {"status": "ok", "new_memory": new_memory, "memory_id": memory_id}
 
 
 class MemoryUpdate(ToolFunction):
@@ -125,17 +142,38 @@ class MemoryUpdate(ToolFunction):
     ]
     
     @classmethod
-    def execute(cls, memory: Memory, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(cls, memory: Memory, arguments: Dict[str, Any], call_id: str = None) -> Dict[str, Any]:
+        """Execute memory update with optional call_id for lineage tracking.
+        
+        Args:
+            memory: Memory instance
+            arguments: Dict with 'memory_type', 'new_content', and optional 'memory_id'
+            call_id: Optional call_id for memory lineage tracking
+            
+        Returns:
+            Dict with status, updated_memory, and memory_id
+        """
         assert arguments['memory_type'] in ['core_memory', 'semantic_memory', 'episodic_memory']
         
         # Handle and debug non-string new_content
         new_content = arguments["new_content"]
+        memory_type = arguments["memory_type"].replace("_memory", "")
+        mem_id = arguments.get("memory_id")
+        
         updated_memory = memory.memory_update(
-            arguments["memory_type"].replace("_memory", ""),
+            memory_type,
             new_content,
-            arguments.get("memory_id")
+            mem_id,
+            call_id=call_id
         )
-        return {"status": "ok", "updated_memory": updated_memory}
+        
+        # Determine memory_id for return value
+        if memory_type == 'core':
+            returned_memory_id = 'core'
+        else:
+            returned_memory_id = mem_id
+        
+        return {"status": "ok", "updated_memory": updated_memory, "memory_id": returned_memory_id}
 
 
 

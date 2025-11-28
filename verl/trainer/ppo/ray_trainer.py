@@ -255,6 +255,39 @@ def compute_advantage(data: DataProto, adv_estimator, gamma=1.0, lam=1.0, num_re
         )
         data.batch["advantages"] = advantages
         data.batch["returns"] = returns
+    elif adv_estimator == AdvantageEstimator.GRPO_HYBRID:
+        # Hybrid GRPO with token-level citation bonus
+        grpo_calculation_mask = data.batch["response_mask"]
+        if multi_turn:
+            response_length = grpo_calculation_mask.size(1)
+            grpo_calculation_mask = data.batch["loss_mask"][:, -response_length:]
+        
+        # Get token_specific_bonus from batch (set during reward computation)
+        token_specific_bonus = data.batch.get(
+            "token_specific_bonus", 
+            torch.zeros_like(data.batch["token_level_rewards"])
+        )
+        
+        # Get citation_bonus_weight from config
+        citation_bonus_weight = config.get("citation_bonus_weight", 1.0) if config else 1.0
+        
+        # DEBUG: 打印 GRPO_HYBRID 的输入
+        print(f"[DEBUG FineGrained] compute_advantage GRPO_HYBRID:")
+        print(f"  - token_level_rewards shape: {data.batch['token_level_rewards'].shape}")
+        print(f"  - token_specific_bonus shape: {token_specific_bonus.shape}")
+        print(f"  - token_specific_bonus nonzero: {(token_specific_bonus > 0).sum().item()}")
+        print(f"  - citation_bonus_weight: {citation_bonus_weight}")
+        
+        advantages, returns = core_algos.compute_hybrid_grpo_advantage(
+            token_level_rewards=data.batch["token_level_rewards"],
+            token_specific_bonus=token_specific_bonus,
+            response_mask=grpo_calculation_mask,
+            index=data.non_tensor_batch["uid"],
+            norm_adv_by_std_in_grpo=norm_adv_by_std_in_grpo,
+            citation_bonus_weight=citation_bonus_weight,
+        )
+        data.batch["advantages"] = advantages
+        data.batch["returns"] = returns
     else:
         # handle all other adv estimator type other than GAE and GRPO
         adv_estimator_fn = core_algos.get_adv_estimator_fn(adv_estimator)
@@ -348,6 +381,7 @@ class RayPPOTrainer:
         elif self.config.algorithm.adv_estimator in [
             AdvantageEstimator.GRPO,
             AdvantageEstimator.GRPO_PASSK,
+            AdvantageEstimator.GRPO_HYBRID,  # 混合 GRPO，支持细粒度引用奖励
             AdvantageEstimator.REINFORCE_PLUS_PLUS,
             AdvantageEstimator.REMAX,
             AdvantageEstimator.RLOO,
@@ -1204,6 +1238,11 @@ class RayPPOTrainer:
                     batch.meta_info["global_token_num"] = torch.sum(batch.batch["attention_mask"], dim=-1).tolist()
 
                     with marked_timer("reward", timing_raw, color="yellow"):
+                        # DEBUG: 检查传递给 reward manager 的 meta_info
+                        print(f"[DEBUG ray_trainer] Before reward computation:")
+                        print(f"  - action_token_map entries: {len(batch.meta_info.get('action_token_map', {}))}")
+                        print(f"  - memory_lineage entries: {len(batch.meta_info.get('memory_lineage', {}))}")
+                        
                         # compute reward model score
                         if self.use_rm:
                             reward_tensor = self.rm_wg.compute_rm_score(batch)
@@ -1246,7 +1285,11 @@ class RayPPOTrainer:
                             metrics[f'train/function_call_rewards/{ds}'] = float(np.mean(function_call_scores))
                             metrics[f'train/function_call_content_rewards/{ds}'] = float(np.mean(function_call_content_scores))
 
+                        # Keep token_specific_bonus, clear other processed items
+                        token_specific_bonus_saved = reward_extra_infos_dict.get("token_specific_bonus", None)
                         reward_extra_infos_dict = {}
+                        if token_specific_bonus_saved is not None:
+                            reward_extra_infos_dict["token_specific_bonus"] = token_specific_bonus_saved
 
                     # outputs = self.tokenizer.batch_decode(final_gen_batch_output.batch['responses'], skip_special_tokens=True)
                     # for i in range(len(final_gen_batch_output.meta_info['every_chunk_length'])):
@@ -1316,6 +1359,17 @@ class RayPPOTrainer:
                         batch.batch["token_level_scores"] = reward_tensor
 
                         if reward_extra_infos_dict:
+                            # Handle token_specific_bonus separately as it's a tensor
+                            token_specific_bonus = reward_extra_infos_dict.pop("token_specific_bonus", None)
+                            if token_specific_bonus is not None:
+                                batch.batch["token_specific_bonus"] = token_specific_bonus
+                                # DEBUG: 打印 token_specific_bonus 被设置
+                                print(f"[DEBUG FineGrained] Setting token_specific_bonus to batch:")
+                                print(f"  - shape: {token_specific_bonus.shape}")
+                                print(f"  - nonzero count: {(token_specific_bonus > 0).sum().item()}")
+                                print(f"  - sum: {token_specific_bonus.sum().item():.4f}")
+                            else:
+                                print("[DEBUG FineGrained] token_specific_bonus is None from reward_extra_infos_dict")
                             batch.non_tensor_batch.update({k: np.array(v) for k, v in reward_extra_infos_dict.items()})
 
                         # compute rewards. apply_kl_penalty if available

@@ -323,17 +323,20 @@ Respond ONLY with a JSON code block in this exact format:
         formatted_memories = []
         for i, memory_item in enumerate(memory_list, 1):
             if isinstance(memory_item, dict):
-                # Handle dict format like {'id': 'content'} or {'content': 'text'}
+                # Handle dict format like {'uuid': 'content'}
                 if len(memory_item) == 1:
-                    # Single key-value pair, use the value
+                    # Single key-value pair: key is UUID, value is content
+                    memory_id = list(memory_item.keys())[0]
                     content = list(memory_item.values())[0]
+                    formatted_memories.append(f"[{memory_id}] {content}")
                 else:
-                    # Multiple keys, look for common content keys
+                    # Multiple keys, look for 'id' and 'content' keys
+                    memory_id = memory_item.get('id', str(i))
                     content = memory_item.get('content', str(memory_item))
+                    formatted_memories.append(f"[{memory_id}] {content}")
             else:
-                content = str(memory_item)
-
-            formatted_memories.append(f"{i}. {content}")
+                # Fallback: use index as ID
+                formatted_memories.append(f"[{i}] {str(memory_item)}")
 
         return f"<{block_name}>\n" + "\n".join(formatted_memories) + f"\n</{block_name}>"
 
@@ -512,7 +515,19 @@ INSTRUCTIONS:
 - If information is available in memory, reference it appropriately
 - If memory is insufficient to answer a question, acknowledge this clearly
 - Provide helpful and contextual responses based on the available memory
-- Be concise but comprehensive in your answers"""
+- Be concise but comprehensive in your answers
+
+IMPORTANT: Your response MUST be in JSON format with the following structure:
+{{
+    "content": "your answer here",
+    "ref_memory_ids": ["id1", "id2", ...]
+}}
+
+- "content": Your actual answer to the query
+- "ref_memory_ids": List of memory IDs (shown in [brackets] before each memory) that you used to generate your answer. Include all IDs of memories you referenced.
+
+Example: If you used memory [a1b2] and [c3d4] to answer, your response should be:
+{{"content": "Based on the information...", "ref_memory_ids": ["a1b2", "c3d4"]}}"""
 
         return system_prompt
 

@@ -711,7 +711,7 @@ def run_with_chunks_and_questions_batch(
 
         results_filename = get_results_filename(args.agentic_search)
         with open(f"{out_dir}/{results_filename}", "w") as f:
-            json.dump(batch_results, f, indent=2)
+            json.dump(batch_results, f, indent=2, ensure_ascii=False)
 
         all_results.extend(batch_results)
 

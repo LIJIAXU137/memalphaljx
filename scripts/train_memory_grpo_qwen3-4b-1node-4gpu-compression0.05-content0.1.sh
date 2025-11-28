@@ -5,7 +5,7 @@
 set -xeuo pipefail
 
 # Select GPUs 1-4 explicitly
-export CUDA_VISIBLE_DEVICES=1,2,3,4
+export CUDA_VISIBLE_DEVICES=2,3,4,5
 
 # Bypass proxy for localhost calls to avoid Squid/HTTP proxy interference
 export NO_PROXY=127.0.0.1,localhost

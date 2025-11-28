@@ -5,7 +5,7 @@
 set -xeuo pipefail
 
 # Select GPUs 1-4 explicitly
-export CUDA_VISIBLE_DEVICES=3,4
+export CUDA_VISIBLE_DEVICES=2,3,4,5
 
 # Bypass proxy for localhost calls to avoid Squid/HTTP proxy interference
 export NO_PROXY=127.0.0.1,localhost
@@ -19,7 +19,7 @@ sub_sample_question_ratio=0.2
 
 # Project and experiment configuration
 project_name='Mem-alpha'
-exp_name="qwen3-4b-1node-4gpu-compression${compression_ratio_weight}-content${function_content_reward_weight}-zh4o"
+exp_name="qwen3-4b-1node-4gpu-compression${compression_ratio_weight}-content${function_content_reward_weight}-zh4o_50epoch_finegrained"
 
 # Memory-specific configurations
 export WANDB_API_KEY="2639319e5c431af3ea5a25aa004b985328a8067c"
@@ -35,7 +35,7 @@ TRAIN_DATA_DIR='/gemini/space/lijiaxu/Mem-alpha/data/zh4o/'
 TEST_DATA_DIR='/gemini/space/lijiaxu/Mem-alpha/data/zh4o/'
 
 # Algorithm parameters
-adv_estimator=grpo
+adv_estimator=grpo 
 use_kl_loss=true
 kl_loss_coef=0.001
 kl_loss_type=low_var_kl
@@ -122,7 +122,7 @@ ray job submit --no-wait --runtime-env="${RUNTIME_ENV}" \
   actor_rollout_ref.actor.use_kl_loss=${use_kl_loss} \
   actor_rollout_ref.actor.kl_loss_coef=${kl_loss_coef} \
   actor_rollout_ref.actor.kl_loss_type=${kl_loss_type} \
-  actor_rollout_ref.actor.ppo_mini_batch_size=4 \
+  actor_rollout_ref.actor.ppo_mini_batch_size=32 \
   actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=1 \
   actor_rollout_ref.actor.fsdp_config.param_offload=${offload} \
   actor_rollout_ref.actor.fsdp_config.optimizer_offload=${offload} \
@@ -141,7 +141,7 @@ ray job submit --no-wait --runtime-env="${RUNTIME_ENV}" \
   trainer.val_before_train=false \
   trainer.validation_data_dir="${ROLLOUT_DATA_DIR}/validation" \
   trainer.default_hdfs_dir=null \
-  trainer.n_gpus_per_node=2 \
+  trainer.n_gpus_per_node=4 \
   trainer.nnodes="${NNODES}" \
   trainer.save_freq=1 \
   trainer.test_freq=50 \

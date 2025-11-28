@@ -38,6 +38,9 @@ class Memory:
         self.semantic_embedding_ids: List[str] = []
         self.episodic_embedding_ids: List[str] = []
         self.including_core = including_core
+        # Memory lineage: tracks which call_ids created/updated each memory_id
+        # Format: {memory_id: [call_id_1, call_id_2, ...]}
+        self.memory_lineage: Dict[str, List[str]] = {}
 
     def total_length(self):
         total_length = 0
@@ -248,6 +251,7 @@ CONSOLIDATION OBJECTIVES:
 </core_memory>
 """
             
+            
             system_prompt = (
                 "You are a reasoning assistant. For each incoming query or task—whether it's a question, command, or summary request—"
                 "use the structured memory below to retrieve and synthesize relevant information to produce your response.\n\n"
@@ -261,7 +265,8 @@ CONSOLIDATION OBJECTIVES:
 {self._block(lines=episodic_items)}
 </episodic_memory>
 
-{search_instructions}"""
+{search_instructions}
+"""
             )
             return [
                 {"role": "system", "content": system_prompt},
@@ -270,8 +275,17 @@ CONSOLIDATION OBJECTIVES:
     # --------------------------------------------------
     # Memory operations – called by functions.py
     # --------------------------------------------------
-    def new_memory_insert(self, memory_type: str, content: str):
-        """Insert a new memory with a unique ID. Skips insertion if content already exists."""
+    def new_memory_insert(self, memory_type: str, content: str, call_id: str = None):
+        """Insert a new memory with a unique ID. Skips insertion if content already exists.
+        
+        Args:
+            memory_type: Type of memory ('semantic' or 'episodic')
+            content: Content to store
+            call_id: Optional call_id for memory lineage tracking
+            
+        Returns:
+            Dict with memory_id as key and content as value, or None if skipped
+        """
         # Check if trying to insert core memory when core is not available
         if memory_type == 'core' and not self.including_core:
             raise ValueError("Core memory is not available. Set including_core=True to use core memory.")
@@ -304,10 +318,26 @@ CONSOLIDATION OBJECTIVES:
                 setattr(self, f"{memory_type}_embedding_matrix", new_matrix)
                 embedding_ids.append(memory_id)
             
+            # Update memory lineage if call_id is provided
+            if call_id is not None:
+                if memory_id not in self.memory_lineage:
+                    self.memory_lineage[memory_id] = []
+                self.memory_lineage[memory_id].append(call_id)
+            
             return {memory_id: content}
 
-    def memory_update(self, memory_type: str, new_content: str, memory_id: str=None):
-        """Update a memory by its ID."""
+    def memory_update(self, memory_type: str, new_content: str, memory_id: str = None, call_id: str = None):
+        """Update a memory by its ID.
+        
+        Args:
+            memory_type: Type of memory ('core', 'semantic', or 'episodic')
+            new_content: New content to replace
+            memory_id: ID of the memory to update (required for semantic/episodic)
+            call_id: Optional call_id for memory lineage tracking
+            
+        Returns:
+            Updated memory content or dict
+        """
         # Check if trying to update core memory when core is not available
         if memory_type == 'core' and not self.including_core:
             raise ValueError("Core memory is not available. Set including_core=True to use core memory.")
@@ -336,6 +366,13 @@ CONSOLIDATION OBJECTIVES:
                 self.core = truncated_content + truncation_msg
             else:
                 self.core = new_content
+            
+            # Update memory lineage for core memory (use 'core' as the memory_id)
+            if call_id is not None:
+                if 'core' not in self.memory_lineage:
+                    self.memory_lineage['core'] = []
+                self.memory_lineage['core'].append(call_id)
+            
             return self.core
         else:
             # For semantic and episodic memories, use the existing logic
@@ -354,6 +391,12 @@ CONSOLIDATION OBJECTIVES:
                 # Find and update the embedding in the matrix
                 idx = embedding_ids.index(memory_id)
                 embedding_matrix[idx] = embedding
+            
+            # Update memory lineage if call_id is provided
+            if call_id is not None and memory_id is not None:
+                if memory_id not in self.memory_lineage:
+                    self.memory_lineage[memory_id] = []
+                self.memory_lineage[memory_id].append(call_id)
             
             updated_memory = {memory_id: new_content}
             return updated_memory

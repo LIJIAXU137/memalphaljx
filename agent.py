@@ -1061,14 +1061,28 @@ Please only return the query, no other text."""
         except Exception as e:
             return f"[tool {name} error] Unexpected error: {str(e)}"
 
-    def _run_tool_from_function_call(self, function_call, memory=None, return_arguments=False):
-        """Run tool from Qwen function call format"""
+    def _run_tool_from_function_call(self, function_call, memory=None, return_arguments=False, call_id=None, return_memory_id=False):
+        """Run tool from Qwen function call format
+        
+        Args:
+            function_call: Dict with 'name' and 'arguments'
+            memory: Memory instance (uses self.memory if None)
+            return_arguments: If True, return (name, arguments, result_str)
+            call_id: Optional call_id for memory lineage tracking
+            return_memory_id: If True, also return memory_id from the result
+            
+        Returns:
+            If return_arguments and return_memory_id: (name, arguments, result_str, memory_id)
+            If return_arguments: (name, arguments, result_str)
+            If return_memory_id: (result_str, memory_id)
+            Otherwise: result_str
+        """
         if memory is None:
             memory = self.memory
 
-        success = False
         name = function_call["name"]
         arguments = None
+        memory_id = None
         try:
             if isinstance(function_call["arguments"], str):
                 # Repair JSON before parsing
@@ -1092,7 +1106,16 @@ Please only return the query, no other text."""
                         print(f"!!!! WARNING: {name} direct arguments with non-string {content_key}: {repr(arguments[content_key])} (type: {type(arguments[content_key])})")
                         print(f"!!!! Direct arguments: {arguments}")
 
-            result = FUNCTION_IMPLS[name](memory, arguments)
+            # Execute function with call_id if it's a memory operation
+            if name in ["new_memory_insert", "memory_update"] and call_id is not None:
+                result = FUNCTION_IMPLS[name](memory, arguments, call_id=call_id)
+            else:
+                result = FUNCTION_IMPLS[name](memory, arguments)
+            
+            # Extract memory_id from result if available
+            if isinstance(result, dict):
+                memory_id = result.get("memory_id")
+            
             result_str = f"[tool {name} executed successfully] → {result}"
         except json.JSONDecodeError as e:
             result_str = f"[tool {name} error] Invalid JSON arguments: {str(e)}"
@@ -1103,8 +1126,13 @@ Please only return the query, no other text."""
         except Exception as e:
             result_str = f"[tool {name} error] Unexpected error: {str(e)}"
 
-        if return_arguments:
+        # Return based on flags
+        if return_arguments and return_memory_id:
+            return name, arguments, result_str, memory_id
+        elif return_arguments:
             return name, arguments, result_str
+        elif return_memory_id:
+            return result_str, memory_id
         else:
             return result_str
 

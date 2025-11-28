@@ -122,8 +122,15 @@ bash scripts/train_memory_grpo_qwen3-4b-4node-compression0.4-content0.1.sh
 Before evaluation, start the memory server that manages the memory system:
 
 ```bash
-python memory_server.py --port 5006 --server_url http://localhost:8081/v1
+python memory_server.py --port 5006 --server_url http://localhost:8089/v1
+
+nohup python memory_server.py --port 5006 --server_url http://localhost:8089/v1 \
+  > server_outputs.log 2>&1 &
+
+bash scripts/train_memory_grpo_qwen3-4b-1node-4gpu-compression0.05-content0.1_zh4o.sh
 ```
+
+
 
 ### Evaluating Trained Models
 
