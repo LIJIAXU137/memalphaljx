@@ -13,9 +13,9 @@ export no_proxy=127.0.0.1,localhost
 
 
 # --- Experiment knobs ---
-compression_ratio_weight=0.05
-function_content_reward_weight=0.1
-sub_sample_question_ratio=0.2
+compression_ratio_weight=0
+function_content_reward_weight=0
+sub_sample_question_ratio=1
 
 # Project and experiment configuration
 project_name='Mem-alpha'
@@ -35,7 +35,8 @@ TRAIN_DATA_DIR='/gemini/space/lijiaxu/Mem-alpha/data/zh4o/'
 TEST_DATA_DIR='/gemini/space/lijiaxu/Mem-alpha/data/zh4o/'
 
 # Algorithm parameters
-adv_estimator=grpo 
+adv_estimator=grpo_hybrid  # 使用混合 GRPO，支持细粒度奖励
+citation_bonus_weight=0.5   # 引用奖励权重，可调整
 use_kl_loss=true
 kl_loss_coef=0.001
 kl_loss_type=low_var_kl
@@ -114,6 +115,7 @@ ray job submit --no-wait --runtime-env="${RUNTIME_ENV}" \
   data.max_obs_length=${max_obs_length} \
   data.shuffle_train_dataloader=True \
   algorithm.adv_estimator=${adv_estimator} \
+  +algorithm.citation_bonus_weight=${citation_bonus_weight} \
   actor_rollout_ref.model.path="${MODEL_PATH}" \
   actor_rollout_ref.model.enable_gradient_checkpointing=true \
   actor_rollout_ref.model.use_remove_padding=True \
@@ -122,7 +124,7 @@ ray job submit --no-wait --runtime-env="${RUNTIME_ENV}" \
   actor_rollout_ref.actor.use_kl_loss=${use_kl_loss} \
   actor_rollout_ref.actor.kl_loss_coef=${kl_loss_coef} \
   actor_rollout_ref.actor.kl_loss_type=${kl_loss_type} \
-  actor_rollout_ref.actor.ppo_mini_batch_size=32 \
+  actor_rollout_ref.actor.ppo_mini_batch_size=4 \
   actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=1 \
   actor_rollout_ref.actor.fsdp_config.param_offload=${offload} \
   actor_rollout_ref.actor.fsdp_config.optimizer_offload=${offload} \
@@ -147,11 +149,12 @@ ray job submit --no-wait --runtime-env="${RUNTIME_ENV}" \
   trainer.test_freq=50 \
   trainer.project_name="${project_name}" \
   trainer.experiment_name="${exp_name}" \
-  trainer.total_epochs=5 \
+  trainer.total_epochs=10 \
   trainer.default_local_dir="${CKPTS_DIR}" \
   trainer.resume_mode=auto \
   reward_model.compression_ratio_weight=${compression_ratio_weight} \
   reward_model.function_content_reward_weight=${function_content_reward_weight} \
+  +reward_model.citation_bonus_weight=${citation_bonus_weight} \
   enable_thinking=${enable_thinking} \
   max_turns=${max_turns} \
   respond_url="${respond_url}" \

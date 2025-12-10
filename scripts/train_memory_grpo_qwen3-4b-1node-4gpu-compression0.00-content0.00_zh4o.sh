@@ -13,13 +13,13 @@ export no_proxy=127.0.0.1,localhost
 
 
 # --- Experiment knobs ---
-compression_ratio_weight=0.05
-function_content_reward_weight=0.1
-sub_sample_question_ratio=0.2
+compression_ratio_weight=0
+function_content_reward_weight=0
+sub_sample_question_ratio=1
 
 # Project and experiment configuration
 project_name='Mem-alpha'
-exp_name="qwen3-4b-1node-4gpu-compression${compression_ratio_weight}-content${function_content_reward_weight}-zh4o_50epoch_finegrained"
+exp_name="qwen3-4b-1node-4gpu-compression${compression_ratio_weight}-content${function_content_reward_weight}-zh4o_50epoch"
 
 # Memory-specific configurations
 export WANDB_API_KEY="2639319e5c431af3ea5a25aa004b985328a8067c"
@@ -35,8 +35,7 @@ TRAIN_DATA_DIR='/gemini/space/lijiaxu/Mem-alpha/data/zh4o/'
 TEST_DATA_DIR='/gemini/space/lijiaxu/Mem-alpha/data/zh4o/'
 
 # Algorithm parameters
-adv_estimator=grpo_hybrid  # 使用混合 GRPO，支持细粒度奖励
-citation_bonus_weight=0.5   # 引用奖励权重，可调整
+adv_estimator=grpo 
 use_kl_loss=true
 kl_loss_coef=0.001
 kl_loss_type=low_var_kl
@@ -115,7 +114,6 @@ ray job submit --no-wait --runtime-env="${RUNTIME_ENV}" \
   data.max_obs_length=${max_obs_length} \
   data.shuffle_train_dataloader=True \
   algorithm.adv_estimator=${adv_estimator} \
-  +algorithm.citation_bonus_weight=${citation_bonus_weight} \
   actor_rollout_ref.model.path="${MODEL_PATH}" \
   actor_rollout_ref.model.enable_gradient_checkpointing=true \
   actor_rollout_ref.model.use_remove_padding=True \
@@ -154,7 +152,6 @@ ray job submit --no-wait --runtime-env="${RUNTIME_ENV}" \
   trainer.resume_mode=auto \
   reward_model.compression_ratio_weight=${compression_ratio_weight} \
   reward_model.function_content_reward_weight=${function_content_reward_weight} \
-  +reward_model.citation_bonus_weight=${citation_bonus_weight} \
   enable_thinking=${enable_thinking} \
   max_turns=${max_turns} \
   respond_url="${respond_url}" \

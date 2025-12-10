@@ -4956,7 +4956,7 @@ def process_ttl_train_dataset():
 
 def main():
     parser = argparse.ArgumentParser(description='Process datasets for memory training')
-    parser.add_argument('--dataset', type=str, choices=['squad', 'squad_test', 'hotpotqa', 'booksum', 'friends', 'wos46985', 'pubmed-rct', 'arxiv-classification', 'eurlex', 'accurate_retrieval', 'long_range_understanding', 'conflict_resolution', 'test_time_learning', 'detectiveqa', 'lamp4', 'perltqa', 'narrativeqa', 'ttl_train', 'cr_train', 'lme_train'],
+    parser.add_argument('--dataset', type=str, choices=['squad', 'squad_test', 'hotpotqa', 'booksum', 'friends', 'wos46985', 'pubmed-rct', 'arxiv-classification', 'eurlex', 'accurate_retrieval', 'long_range_understanding', 'conflict_resolution', 'test_time_learning', 'detectiveqa', 'lamp4', 'perltqa', 'narrativeqa', 'ttl_train', 'cr_train', 'lme_train', 'zh4o'],
                        default='squad', help='Dataset to process (default: squad)')
     parser.add_argument('--convert-to-parquet', action='store_true',
                        help='Convert existing JSON files to parquet format')
@@ -5147,6 +5147,41 @@ def main():
             with open(filename, 'r', encoding='utf-8') as f:
                 processed_data = json.load(f)
 
+    elif args.dataset == 'zh4o':
+        # zh4o dataset processing already saves parquet files directly
+        # Check if parquet files exist
+        train_parquet_path = './data/zh4o/train.parquet'
+        test_parquet_path = './data/zh4o/test.parquet'
+        if not os.path.exists(train_parquet_path) or not os.path.exists(test_parquet_path) or args.force:
+            processed_data = process_zh4o_dataset()
+            # process_zh4o_dataset already saves parquet files, so we don't need to convert
+            print("zh4o dataset processed and saved as parquet files")
+        else:
+            print("zh4o dataset parquet files already exist. Use --force to rebuild.")
+            # Load from parquet for statistics
+            train_df = pd.read_parquet(train_parquet_path)
+            test_df = pd.read_parquet(test_parquet_path)
+            processed_data = []
+            # Convert back to list format for compatibility
+            for idx, row in train_df.iterrows():
+                instance = {
+                    'prompt': row['prompt'],
+                    'chunks': json.loads(row['chunks']),
+                    'questions_and_answers': json.loads(row['questions_and_answers']),
+                    'data_source': row['data_source'],
+                    'metadata': json.loads(row['metadata']) if 'metadata' in row else {}
+                }
+                processed_data.append(instance)
+            for idx, row in test_df.iterrows():
+                instance = {
+                    'prompt': row['prompt'],
+                    'chunks': json.loads(row['chunks']),
+                    'questions_and_answers': json.loads(row['questions_and_answers']),
+                    'data_source': row['data_source'],
+                    'metadata': json.loads(row['metadata']) if 'metadata' in row else {}
+                }
+                processed_data.append(instance)
+
     else:
         print(f"Unknown dataset: {args.dataset}")
         return
@@ -5157,13 +5192,16 @@ def main():
         # Print statistics
         print_statistics(processed_data, args.dataset)
 
-        # Automatically convert to parquet
-        print("\nConverting to parquet format...")
-        try:
-            parquet_file = convert_json_to_parquet(filename, args.dataset)
-            print(f"Successfully created parquet file: {parquet_file}")
-        except Exception as e:
-            print(f"Error converting to parquet: {e}")
+        # Automatically convert to parquet (skip for zh4o as it already saves parquet)
+        if args.dataset != 'zh4o':
+            print("\nConverting to parquet format...")
+            try:
+                parquet_file = convert_json_to_parquet(filename, args.dataset)
+                print(f"Successfully created parquet file: {parquet_file}")
+            except Exception as e:
+                print(f"Error converting to parquet: {e}")
+        else:
+            print("\nzh4o dataset already saved as parquet files (train.parquet and test.parquet)")
     else:
         print(f"No data processed for {args.dataset} dataset.")
 
